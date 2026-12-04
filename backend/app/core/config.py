@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     groq_max_retries: int = 2
     groq_retry_backoff_seconds: float = 1.0
 
+    # Celery / Redis configuration. The connection URL is supplied through the
+    # environment so credentials are never committed to source control.
+    redis_url: str | None = None
+
     cors_origins: list[str] = ["http://localhost:3000"]
 
     # Supabase configuration

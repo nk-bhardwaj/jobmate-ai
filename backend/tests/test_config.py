@@ -43,7 +43,7 @@ def test_openai_api_key_none_by_default():
 
 def test_groq_settings_defaults():
     settings = Settings(_env_file=None)
-    assert settings.groq_model == "llama-3.3-70b-versatile"
+    assert settings.groq_model == "openai/gpt-oss-120b"
     assert settings.groq_timeout_seconds == 30.0
     assert settings.groq_max_retries == 2
     assert settings.groq_retry_backoff_seconds == 1.0
@@ -61,3 +61,15 @@ def test_env_var_override_groq_settings(monkeypatch):
     assert settings.groq_model == "test-model"
     assert settings.groq_timeout_seconds == 5.0
     assert settings.groq_max_retries == 4
+
+
+def test_redis_url_none_by_default(monkeypatch):
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.redis_url is None
+
+
+def test_env_var_override_redis_url(monkeypatch):
+    monkeypatch.setenv("REDIS_URL", "redis://example:6379/1")
+    settings = Settings(_env_file=None)
+    assert settings.redis_url == "redis://example:6379/1"

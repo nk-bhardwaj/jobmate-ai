@@ -1,0 +1,78 @@
+"""Centralized Celery application configuration.
+
+The broker and result backend are both derived from ``REDIS_URL`` so no
+connection details or credentials are committed to source control. PostgreSQL
+remains the source of truth for application data; Redis only transports tasks
+and stores short-lived task results.
+"""
+
+from __future__ import annotations
+
+from celery import Celery
+
+from app.core.config import settings
+
+CELERY_APP_NAME = "jobmate"
+RESUME_PARSING_RECOVERY_TASK = "app.workers.tasks.resumes.recover_resume_parsing_jobs"
+RESUME_PARSING_RECOVERY_INTERVAL_SECONDS = 30.0
+
+TASK_MODULES = ["app.workers.tasks.resumes"]
+
+
+def create_celery_app(redis_url: str | None = None) -> Celery:
+    """Create a Celery application using the centralized Redis configuration.
+
+    ``redis_url`` is an optional override used by tests. In normal operation the
+    value comes from ``REDIS_URL`` via :data:`app.core.config.settings`.
+    """
+
+    url = redis_url if redis_url is not None else settings.redis_url
+
+    app = Celery(
+        CELERY_APP_NAME,
+        broker=url,
+        backend=url,
+        include=TASK_MODULES,
+    )
+
+    app.conf.update(
+        task_serializer="json",
+        result_serializer="json",
+        accept_content=["json"],
+        timezone="UTC",
+        enable_utc=True,
+        task_track_started=True,
+        # Acknowledge after the task completes so a crashed worker does not
+        # silently lose work. Combined with the database claim in the parsing
+        # service, duplicate deliveries cannot process the same resume twice.
+        task_acks_late=True,
+        task_reject_on_worker_lost=True,
+        worker_prefetch_multiplier=1,
+        broker_connection_retry_on_startup=True,
+        # Keep enqueue failures fast; callers leave the database row PENDING so
+        # the recovery task can retry it later.
+        task_publish_retry=True,
+        task_publish_retry_policy={
+            "max_retries": 2,
+            "interval_start": 0,
+            "interval_step": 0.2,
+            "interval_max": 0.5,
+        },
+        # Task results are transient. Application state lives in PostgreSQL.
+        result_expires=3600,
+        beat_schedule={
+            "recover-resume-parsing-jobs": {
+                "task": RESUME_PARSING_RECOVERY_TASK,
+                "schedule": RESUME_PARSING_RECOVERY_INTERVAL_SECONDS,
+            },
+        },
+    )
+
+    return app
+
+
+celery_app = create_celery_app()
+
+# Standard alias so `celery -A app.workers.celery_app worker` and
+# `celery -A app.workers.celery_app beat` can discover the application.
+app = celery_app

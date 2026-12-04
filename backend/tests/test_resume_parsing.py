@@ -356,7 +356,10 @@ def test_upload_automatically_schedules_parsing():
     mock = MagicMock()
     mock.upload_resume.return_value = _make_resume_data()
 
-    with patch("app.modules.resumes.routes._resume_service", mock):
+    with (
+        patch("app.modules.resumes.routes._resume_service", mock),
+        patch("app.modules.resumes.routes.enqueue_resume_parse") as enqueue,
+    ):
         response = client.post(
             "/api/v1/resumes",
             files={"file": ("resume.docx", _make_docx(["Jane Doe"]), DOCX_MIME)},
@@ -364,7 +367,30 @@ def test_upload_automatically_schedules_parsing():
 
     assert response.status_code == 201
     assert response.json()["parse_status"] == "PENDING"
-    mock.parse_resume.assert_called_once_with("resume-uuid-1")
+    enqueue.assert_called_once_with("resume-uuid-1")
+    mock.parse_resume.assert_not_called()
+
+
+def test_upload_succeeds_when_enqueue_fails():
+    client = _make_test_client()
+    mock = MagicMock()
+    mock.upload_resume.return_value = _make_resume_data()
+
+    with (
+        patch("app.modules.resumes.routes._resume_service", mock),
+        patch(
+            "app.modules.resumes.routes.enqueue_resume_parse",
+            return_value=False,
+        ),
+    ):
+        response = client.post(
+            "/api/v1/resumes",
+            files={"file": ("resume.docx", _make_docx(["Jane Doe"]), DOCX_MIME)},
+        )
+
+    # The database row stays PENDING and Celery beat recovery will retry it.
+    assert response.status_code == 201
+    assert response.json()["parse_status"] == "PENDING"
 
 
 def test_manual_parse_endpoint_queues_retry():
@@ -379,7 +405,10 @@ def test_manual_parse_endpoint_queues_retry():
         "attempts": 2,
     }
 
-    with patch("app.modules.resumes.routes._resume_service", mock):
+    with (
+        patch("app.modules.resumes.routes._resume_service", mock),
+        patch("app.modules.resumes.routes.enqueue_resume_parse") as enqueue,
+    ):
         response = client.post("/api/v1/resumes/resume-uuid-1/parse")
 
     assert response.status_code == 202
@@ -389,7 +418,8 @@ def test_manual_parse_endpoint_queues_retry():
     assert body["attempts"] == 2
     assert body["parse_attempts"] == 2
     mock.request_parse.assert_called_once_with(TEST_USER_ID, "resume-uuid-1")
-    mock.parse_resume.assert_called_once_with("resume-uuid-1")
+    enqueue.assert_called_once_with("resume-uuid-1")
+    mock.parse_resume.assert_not_called()
 
 
 def test_manual_parse_endpoint_returns_conflict_while_processing():
@@ -397,10 +427,14 @@ def test_manual_parse_endpoint_returns_conflict_while_processing():
     mock = MagicMock()
     mock.request_parse.side_effect = ParseInProgressError("Resume parsing is already in progress")
 
-    with patch("app.modules.resumes.routes._resume_service", mock):
+    with (
+        patch("app.modules.resumes.routes._resume_service", mock),
+        patch("app.modules.resumes.routes.enqueue_resume_parse") as enqueue,
+    ):
         response = client.post("/api/v1/resumes/resume-uuid-1/parse")
 
     assert response.status_code == 409
+    enqueue.assert_not_called()
     mock.parse_resume.assert_not_called()
 
 

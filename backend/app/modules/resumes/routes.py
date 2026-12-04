@@ -1,6 +1,5 @@
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -18,6 +17,7 @@ from app.modules.resumes.schemas import (
     ResumeUpdateRequest,
 )
 from app.modules.resumes.service import ResumeService, resume_service
+from app.workers.tasks.resumes import enqueue_resume_parse
 
 router = APIRouter(tags=["Resumes"])
 
@@ -37,7 +37,6 @@ def _get_require_auth():
 
 @router.post("", response_model=ResumeResponse, status_code=status.HTTP_201_CREATED)
 async def upload_resume(
-    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     description: str | None = Form(None),
     user_id: str = Depends(_get_require_auth()),
@@ -48,7 +47,7 @@ async def upload_resume(
     - Validates file type (PDF/DOCX), size (max 10 MB), extension, and magic bytes.
     - Stores file in private Supabase Storage bucket.
     - Persists metadata in PostgreSQL with ``parse_status=PENDING``.
-    - Schedules parsing in the background after the upload response is sent.
+    - Enqueues a Celery task; the persisted PENDING status is the source of truth.
     """
     content = await file.read()
 
@@ -70,9 +69,9 @@ async def upload_resume(
     except RuntimeError as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
 
-    # Persisted PENDING status is the source of truth; this task only drives
-    # the work for the current process. Startup recovery re-queues leftovers.
-    background_tasks.add_task(service.parse_resume, data["id"])
+    # Persisted PENDING status is the source of truth. If enqueueing fails the
+    # row stays PENDING and the Celery recovery task will retry it.
+    enqueue_resume_parse(data["id"])
 
     return ResumeResponse(**data)
 
@@ -109,7 +108,6 @@ async def get_resume(
 )
 async def parse_resume(
     resume_id: str,
-    background_tasks: BackgroundTasks,
     user_id: str = Depends(_get_require_auth()),
     service: ResumeService = Depends(_get_service),
 ):
@@ -121,7 +119,7 @@ async def parse_resume(
     except ParseInProgressError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
 
-    background_tasks.add_task(service.parse_resume, resume_id)
+    enqueue_resume_parse(resume_id)
     return ParsedResumeResponse(**data)
 
 
