@@ -25,6 +25,13 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     openai_embedding_model: str = "text-embedding-3-small"
 
+    # Groq AI configuration (centralized AI module)
+    groq_api_key: str | None = None
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_timeout_seconds: float = 30.0
+    groq_max_retries: int = 2
+    groq_retry_backoff_seconds: float = 1.0
+
     cors_origins: list[str] = ["http://localhost:3000"]
 
     # Supabase configuration

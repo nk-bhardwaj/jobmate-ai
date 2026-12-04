@@ -5,6 +5,12 @@ import httpx
 
 from app.core.config import settings
 from app.core.database import get_db_connection
+from app.modules.resumes.parse_service import ResumeParsingService
+from app.modules.resumes.parsing import (
+    DOCX_MIME,
+    ResumeParsingError,
+    validate_resume_file,
+)
 
 
 class StorageResult:
@@ -80,26 +86,32 @@ storage_client = StorageClient()
 
 
 def _validate_resume_file(
-    content: bytes, declared_type: str, max_size: int = 10 * 1024 * 1024
-) -> None:
-    """Validate resume file: type, size, and magic bytes. Raises ValueError on failure."""
-    # Check size
-    if len(content) > max_size:
-        raise ValueError(f"File size {len(content)} bytes exceeds limit of {max_size} bytes")
+    content: bytes,
+    declared_type: str,
+    max_size: int = 10 * 1024 * 1024,
+    file_name: str | None = None,
+) -> str:
+    """Validate resume file: type, size, extension, and magic bytes.
 
-    # Check declared type
-    if declared_type != "application/pdf":
-        raise ValueError(f"Unsupported file type: {declared_type}. Only PDF is accepted.")
+    Raises ``ValueError`` on failure and returns the canonical MIME type.
+    """
+    try:
+        return validate_resume_file(
+            content,
+            declared_type,
+            file_name=file_name,
+            max_size=max_size,
+        )
+    except ResumeParsingError as exc:
+        raise ValueError(str(exc)) from exc
 
-    # Check actual file content via PDF magic bytes (%PDF-)
-    if not content.startswith(b"%PDF-"):
-        raise ValueError(f"File content does not match PDF format: declared '{declared_type}'")
 
-
-def _generate_storage_path(user_id: str, original_filename: str) -> str:
+def _generate_storage_path(
+    user_id: str, original_filename: str, file_type: str | None = None
+) -> str:
     """Generate a safe, unique storage path using user ID and UUID.
 
-    Format: {user_id}/{uuid}.pdf  —  never trusts the original filename.
+    Format: ``{user_id}/{uuid}.{ext}`` — never trusts the original filename.
     """
     import uuid
 
@@ -107,8 +119,8 @@ def _generate_storage_path(user_id: str, original_filename: str) -> str:
         original_filename.rsplit(".", 1) if "." in original_filename else (original_filename, "")
     )
     safe_ext = ext.lower()
-    if safe_ext not in ("pdf",):
-        safe_ext = "pdf"
+    if safe_ext not in ("pdf", "docx"):
+        safe_ext = "docx" if file_type == DOCX_MIME else "pdf"
     unique_name = f"{uuid.uuid4()}.{safe_ext}"
     return f"{user_id}/{unique_name}"
 
@@ -116,6 +128,9 @@ def _generate_storage_path(user_id: str, original_filename: str) -> str:
 def _row_to_dict(row) -> dict | None:
     if row is None:
         return None
+    parse_status = row[9] if len(row) > 9 else "PENDING"
+    parse_error = row[10] if len(row) > 10 else None
+    parsed_at = row[11] if len(row) > 11 else None
     return {
         "id": str(row[0]),
         "user_id": str(row[1]),
@@ -126,6 +141,9 @@ def _row_to_dict(row) -> dict | None:
         "description": row[6],
         "created_at": row[7].isoformat() if row[7] else None,
         "updated_at": row[8].isoformat() if row[8] else None,
+        "parse_status": parse_status,
+        "parse_error": parse_error,
+        "parsed_at": parsed_at.isoformat() if parsed_at else None,
     }
 
 
@@ -134,6 +152,7 @@ class ResumeService:
 
     def __init__(self) -> None:
         self._storage = storage_client
+        self._parser = ResumeParsingService(self._storage)
 
     def upload_resume(
         self,
@@ -145,15 +164,17 @@ class ResumeService:
     ) -> dict:
         """Upload a resume and persist metadata.
 
-        Returns dict with resume metadata (including DB-generated ID).
-        Raises ValueError on validation failure.
+        Returns dict with resume metadata (including DB-generated ID and
+        ``parse_status=PENDING``). Raises ValueError on validation failure.
         Raises RuntimeError on storage or database failure.
         """
-        # Validate the file
-        _validate_resume_file(content, file_type, max_size=10 * 1024 * 1024)
+        # Validate the file and normalise its MIME type.
+        file_type = _validate_resume_file(
+            content, file_type, max_size=10 * 1024 * 1024, file_name=file_name
+        )
 
         # Generate safe storage path
-        storage_path = _generate_storage_path(user_id, file_name)
+        storage_path = _generate_storage_path(user_id, file_name, file_type)
 
         # Upload to Supabase Storage
         storage_result = self._storage.upload(
@@ -167,14 +188,20 @@ class ResumeService:
         # Compute timestamps
         now_iso = datetime.now(UTC).isoformat()
 
-        # Persist metadata in PostgreSQL
+        # Persist metadata in PostgreSQL. New resumes start in PENDING so the
+        # background parser can pick them up after the response is sent.
         try:
             with get_db_connection() as conn, conn.cursor() as cur:
                 cur.execute(
                     """
-                    INSERT INTO resumes (id, user_id, file_name, storage_path, file_type, file_size, description, created_at, updated_at)
-                    VALUES (gen_random_uuid(), %s, %s, %s, %s, %s, %s, %s, %s)
-                    RETURNING id, user_id, file_name, storage_path, file_type, file_size, description, created_at, updated_at
+                    INSERT INTO resumes (
+                        id, user_id, file_name, storage_path, file_type, file_size,
+                        description, created_at, updated_at, parse_status
+                    )
+                    VALUES (gen_random_uuid(), %s, %s, %s, %s, %s, %s, %s, %s, 'PENDING')
+                    RETURNING id, user_id, file_name, storage_path, file_type, file_size,
+                              description, created_at, updated_at, parse_status,
+                              parse_error, parsed_at
                     """,
                     (
                         user_id,
@@ -197,12 +224,30 @@ class ResumeService:
 
         return _row_to_dict(row)
 
+    def parse_resume(self, resume_id: str) -> dict | None:
+        """Run the shared parsing service for a resume (background-task safe)."""
+        return self._parser.parse_resume(resume_id)
+
+    def request_parse(self, user_id: str, resume_id: str) -> dict:
+        """Queue a manual parse/retry for an owned resume."""
+        return self._parser.request_parse(user_id, resume_id)
+
+    def get_parsed_resume(self, user_id: str, resume_id: str) -> dict:
+        """Return parsing status and structured data for an owned resume."""
+        return self._parser.get_parsed_resume(user_id, resume_id)
+
+    def recover_incomplete_jobs(self) -> list[str]:
+        """Return parsing jobs that should be re-queued after startup."""
+        return self._parser.recover_incomplete_jobs()
+
     def list_resumes(self, user_id: str) -> list[dict]:
         """List all resumes belonging to the authenticated user."""
         with get_db_connection() as conn, conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT id, user_id, file_name, storage_path, file_type, file_size, description, created_at, updated_at
+                SELECT id, user_id, file_name, storage_path, file_type, file_size,
+                       description, created_at, updated_at, parse_status,
+                       parse_error, parsed_at
                 FROM resumes
                 WHERE user_id = %s
                 ORDER BY created_at DESC
@@ -218,7 +263,9 @@ class ResumeService:
         with get_db_connection() as conn, conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT id, user_id, file_name, storage_path, file_type, file_size, description, created_at, updated_at
+                SELECT id, user_id, file_name, storage_path, file_type, file_size,
+                       description, created_at, updated_at, parse_status,
+                       parse_error, parsed_at
                 FROM resumes
                 WHERE id = %s AND user_id = %s
                 """,
@@ -239,7 +286,9 @@ class ResumeService:
                 UPDATE resumes
                 SET description = %s, updated_at = now()
                 WHERE id = %s AND user_id = %s
-                RETURNING id, user_id, file_name, storage_path, file_type, file_size, description, created_at, updated_at
+                RETURNING id, user_id, file_name, storage_path, file_type, file_size,
+                          description, created_at, updated_at, parse_status,
+                          parse_error, parsed_at
                 """,
                 (description, resume_id, user_id),
             )
@@ -278,3 +327,6 @@ class ResumeService:
 
     def close(self) -> None:
         self._storage.close()
+
+
+resume_service = ResumeService()

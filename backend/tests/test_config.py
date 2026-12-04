@@ -39,3 +39,25 @@ def test_env_var_case_insensitive(monkeypatch):
 def test_openai_api_key_none_by_default():
     settings = Settings(_env_file=None)
     assert settings.openai_api_key is None
+
+
+def test_groq_settings_defaults():
+    settings = Settings(_env_file=None)
+    assert settings.groq_model == "llama-3.3-70b-versatile"
+    assert settings.groq_timeout_seconds == 30.0
+    assert settings.groq_max_retries == 2
+    assert settings.groq_retry_backoff_seconds == 1.0
+
+
+def test_env_var_override_groq_settings(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("GROQ_MODEL", "test-model")
+    monkeypatch.setenv("GROQ_TIMEOUT_SECONDS", "5")
+    monkeypatch.setenv("GROQ_MAX_RETRIES", "4")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.groq_api_key == "test-key"
+    assert settings.groq_model == "test-model"
+    assert settings.groq_timeout_seconds == 5.0
+    assert settings.groq_max_retries == 4
