@@ -30,7 +30,9 @@ def test_register_success():
 def test_register_duplicate_email():
     client = make_test_client()
     payload = {"name": "Test User", "email": "test@example.com", "password": "password123"}
-    with patch.object(auth_service, "register_user", side_effect=ValueError("Email already registered")):
+    with patch.object(
+        auth_service, "register_user", side_effect=ValueError("Email already registered")
+    ):
         response = client.post("/api/v1/auth/register", json=payload)
         assert response.status_code == 409
         assert response.json()["detail"] == "Email already registered"

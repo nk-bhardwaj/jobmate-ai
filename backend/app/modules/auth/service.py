@@ -36,15 +36,11 @@ class AuthService:
             "exp": expire,
             "iat": datetime.now(UTC),
         }
-        return jwt.encode(
-            payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
-        )
+        return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
     def decode_access_token(self, token: str) -> dict[str, Any] | None:
         try:
-            return jwt.decode(
-                token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
-            )
+            return jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
         except jwt.PyJWTError:
             return None
 
