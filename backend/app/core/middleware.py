@@ -1,8 +1,6 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.modules.auth.service import auth_service
-
 security = HTTPBearer()
 
 
@@ -13,6 +11,9 @@ def require_auth(
 
     Raises HTTPException 401 if the token is missing, invalid, or expired.
     """
+
+    from app.modules.auth.service import auth_service
+
     payload = auth_service.decode_access_token(credentials.credentials)
     if payload is None:
         raise HTTPException(

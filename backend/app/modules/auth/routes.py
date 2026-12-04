@@ -10,7 +10,7 @@ from app.modules.auth.schemas import (
 )
 from app.modules.auth.service import auth_service
 
-router = APIRouter()
+router = APIRouter(tags=["Auth"])
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
