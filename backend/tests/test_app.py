@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from app.main import app
 
 
@@ -32,7 +34,20 @@ def test_cors_middleware_configured():
     cors_middlewares = [m for m in app.user_middleware if m.cls is CORSMiddleware]
     assert len(cors_middlewares) == 1
     kwargs = cors_middlewares[0].kwargs
-    assert kwargs["allow_origins"] == ["http://localhost:3000"]
+    assert kwargs["allow_origins"] == ["http://localhost:3000", "http://127.0.0.1:3000"]
     assert kwargs["allow_credentials"] is True
     assert kwargs["allow_methods"] == ["*"]
     assert kwargs["allow_headers"] == ["*"]
+
+
+def test_database_health_endpoint(client):
+    from app.core.database import db_pool
+
+    with patch.object(
+        db_pool,
+        "health_check",
+        return_value={"status": "healthy", "service": "jobmate-ai-db", "pgvector": True},
+    ):
+        response = client.get("/health/db")
+        assert response.status_code == 200
+        assert response.json()["status"] == "healthy"
