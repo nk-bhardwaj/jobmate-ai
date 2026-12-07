@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     # environment so credentials are never committed to source control.
     redis_url: str | None = None
 
+    # Job discovery limits: conservative per-provider caps per run. Total
+    # provider API calls per run <= providers * discovery_max_queries *
+    # discovery_max_pages. discovery_max_attempts is the run-level attempt
+    # budget and must stay <= the discovery task's Celery max_retries.
+    discovery_max_queries: int = 4
+    discovery_max_pages: int = 3
+    discovery_max_jobs_per_provider: int = 60
+    discovery_max_attempts: int = 3
+
     cors_origins: list[str] = ["http://localhost:3000"]
 
     # Supabase configuration

@@ -16,7 +16,7 @@ CELERY_APP_NAME = "jobmate"
 RESUME_PARSING_RECOVERY_TASK = "app.workers.tasks.resumes.recover_resume_parsing_jobs"
 RESUME_PARSING_RECOVERY_INTERVAL_SECONDS = 30.0
 
-TASK_MODULES = ["app.workers.tasks.resumes"]
+TASK_MODULES = ["app.workers.tasks.resumes", "app.workers.tasks.discovery"]
 
 
 def create_celery_app(redis_url: str | None = None) -> Celery:
