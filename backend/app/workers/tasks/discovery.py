@@ -34,7 +34,8 @@ def run_job_discovery_task(discovery_run_id: str) -> dict | None:
     raise and are retried by Celery — the service resets the run to ``PENDING``
     so the retry can re-claim it, and marks the run ``FAILED`` once its attempt
     budget is exhausted. The atomic claim prevents two deliveries from
-    processing the same run concurrently.
+    processing the same run concurrently. A completed run then gets a bounded
+    batch of job matches (same task, so a completed run is never re-claimed).
     """
 
     logger.info("Processing job discovery task for run %s", discovery_run_id)
@@ -43,7 +44,24 @@ def run_job_discovery_task(discovery_run_id: str) -> dict | None:
     # the worker task module (same pattern as the resume tasks).
     from app.modules.jobs.discovery_service import discovery_service
 
-    return discovery_service.run_discovery(discovery_run_id)
+    result = discovery_service.run_discovery(discovery_run_id)
+
+    if result is not None:
+        # Runs in this same Celery task: a completed run is never re-claimed,
+        # so matching happens exactly once per successful run.
+        from app.modules.jobs.matching import match_jobs_for_discovery_run
+
+        match_jobs_for_discovery_run(discovery_run_id)
+
+    return result
+
+
+def recover_pending_discovery_runs() -> list[str]:
+    """Return ids of ``PENDING`` runs stuck because their enqueue failed."""
+
+    from app.modules.jobs.discovery_service import discovery_service
+
+    return discovery_service.recover_pending_runs()
 
 
 def enqueue_job_discovery(discovery_run_id: str) -> bool:

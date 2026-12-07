@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+import pytest
+
 from app.core.config import settings
 from app.workers.celery_app import (
     RESUME_PARSING_RECOVERY_INTERVAL_SECONDS,
@@ -66,14 +68,71 @@ def test_enqueue_resume_parse_handles_broker_failure(monkeypatch):
 
 
 def test_parse_resume_task_calls_existing_service():
-    with patch(
-        "app.modules.resumes.service.resume_service.parse_resume",
-        return_value={"id": "resume-1"},
-    ) as parse_resume:
+    with (
+        patch(
+            "app.modules.resumes.service.resume_service.parse_resume",
+            return_value={"id": "resume-1"},
+        ) as parse_resume,
+        patch(
+            "app.modules.jobs.discovery_service.ensure_discovery_run_for_resume",
+            return_value=None,
+        ),
+    ):
         result = parse_resume_task.run("resume-1")
 
     assert result == {"id": "resume-1"}
     parse_resume.assert_called_once_with("resume-1")
+
+
+def test_parse_resume_task_enqueues_discovery_after_parse():
+    with (
+        patch(
+            "app.modules.resumes.service.resume_service.parse_resume",
+            return_value={"id": "resume-1"},
+        ),
+        patch(
+            "app.modules.jobs.discovery_service.ensure_discovery_run_for_resume",
+            return_value="run-1",
+        ),
+        patch("app.workers.tasks.discovery.enqueue_job_discovery", return_value=True) as enqueue,
+    ):
+        result = parse_resume_task.run("resume-1")
+
+    assert result == {"id": "resume-1"}
+    enqueue.assert_called_once_with("run-1")
+
+
+def test_parse_resume_task_skips_discovery_without_a_run():
+    with (
+        patch(
+            "app.modules.resumes.service.resume_service.parse_resume",
+            return_value=None,
+        ),
+        patch(
+            "app.modules.jobs.discovery_service.ensure_discovery_run_for_resume",
+            return_value=None,
+        ),
+        patch("app.workers.tasks.discovery.enqueue_job_discovery") as enqueue,
+    ):
+        assert parse_resume_task.run("resume-1") is None
+
+    enqueue.assert_not_called()
+
+
+def test_parse_resume_task_raises_when_discovery_enqueue_fails():
+    with (
+        patch(
+            "app.modules.resumes.service.resume_service.parse_resume",
+            return_value={"id": "resume-1"},
+        ),
+        patch(
+            "app.modules.jobs.discovery_service.ensure_discovery_run_for_resume",
+            return_value="run-1",
+        ),
+        patch("app.workers.tasks.discovery.enqueue_job_discovery", return_value=False),
+        pytest.raises(RuntimeError),
+    ):
+        parse_resume_task.run("resume-1")
 
 
 def test_recover_resume_parsing_jobs_enqueues_each_job():
@@ -86,9 +145,24 @@ def test_recover_resume_parsing_jobs_enqueues_each_job():
             "app.workers.tasks.resumes.enqueue_resume_parse",
             side_effect=[True, False],
         ) as enqueue,
+        patch(
+            "app.workers.tasks.discovery.recover_pending_discovery_runs",
+            return_value=["run-1", "run-2"],
+        ) as recover_discovery,
+        patch(
+            "app.workers.tasks.discovery.enqueue_job_discovery",
+            side_effect=[True, False],
+        ) as enqueue_discovery,
     ):
         result = recover_resume_parsing_jobs.run()
 
-    assert result == {"found": 2, "enqueued": 1}
+    assert result == {
+        "found": 2,
+        "enqueued": 1,
+        "discovery_found": 2,
+        "discovery_enqueued": 1,
+    }
     recover.assert_called_once_with()
+    recover_discovery.assert_called_once_with()
     assert [call.args[0] for call in enqueue.call_args_list] == ["resume-1", "resume-2"]
+    assert [call.args[0] for call in enqueue_discovery.call_args_list] == ["run-1", "run-2"]

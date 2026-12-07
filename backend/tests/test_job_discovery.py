@@ -14,7 +14,15 @@ import pytest
 from psycopg import OperationalError
 
 from app.ai.exceptions import AIRequestError
-from app.modules.jobs.discovery_service import JobDiscoveryService
+from app.modules.jobs.discovery_service import (
+    JobDiscoveryService,
+    ensure_discovery_run_for_resume,
+)
+from app.modules.jobs.matching import (
+    JobMatchEvaluation,
+    evaluate_job_match,
+    match_jobs_for_discovery_run,
+)
 from app.modules.jobs.providers.base import JobPage, JobProviderError
 from app.modules.jobs.query_generation import (
     GeneratedSearchQueries,
@@ -79,6 +87,10 @@ class _FakeCursor:
 
     def fetchone(self):
         return self.rows.pop(0) if self.rows else None
+
+    def fetchall(self):
+        rows, self.rows = self.rows, []
+        return rows
 
     def __enter__(self):
         return self
@@ -664,15 +676,42 @@ def test_jobicy_filters_tags_violating_documented_constraints():
     assert [q for q, _ in jobicy.calls] == ["ok title", "tiny"]
 
 
+def _patch_matching_db(batches: list):
+    conns = [_FakeConn(batch) for batch in batches]
+    patcher = patch(
+        "app.modules.jobs.matching.get_db_connection",
+        MagicMock(side_effect=conns),
+    )
+    return patcher, conns
+
+
 def test_task_delegates_to_service():
-    with patch(
-        "app.modules.jobs.discovery_service.discovery_service.run_discovery", return_value={"ok": 1}
-    ) as run:
+    with (
+        patch(
+            "app.modules.jobs.discovery_service.discovery_service.run_discovery",
+            return_value={"ok": 1},
+        ) as run,
+        patch("app.modules.jobs.matching.match_jobs_for_discovery_run") as match,
+    ):
         result = run_job_discovery_task(RUN_ID)
 
     assert result == {"ok": 1}
     run.assert_called_once_with(RUN_ID)
+    match.assert_called_once_with(RUN_ID)
     assert run_job_discovery_task.name == DISCOVERY_RUN_TASK
+
+
+def test_task_skips_matching_when_run_was_not_completed():
+    with (
+        patch(
+            "app.modules.jobs.discovery_service.discovery_service.run_discovery",
+            return_value=None,
+        ),
+        patch("app.modules.jobs.matching.match_jobs_for_discovery_run") as match,
+    ):
+        assert run_job_discovery_task(RUN_ID) is None
+
+    match.assert_not_called()
 
 
 def test_enqueue_job_discovery_succeeds(monkeypatch):
@@ -702,3 +741,222 @@ def test_enqueue_job_discovery_swallows_publish_errors(monkeypatch):
         side_effect=RuntimeError("redis down"),
     ):
         assert enqueue_job_discovery(RUN_ID) is False
+
+
+def test_ensure_discovery_run_creates_pending_run_for_completed_resume():
+    patcher, conns = _patch_db([[(USER_ID, "COMPLETED"), (RUN_ID,)]])
+
+    with patcher.start():
+        assert ensure_discovery_run_for_resume(RESUME_ID) == RUN_ID
+
+    sql, params = _sql_for(conns, "INSERT INTO job_discovery_runs")
+    assert "NOT EXISTS" in sql
+    assert params == (USER_ID, RESUME_ID, "PENDING", RESUME_ID)
+    assert conns[0].commits == 1
+
+
+def test_ensure_discovery_run_skips_non_completed_resume():
+    patcher, conns = _patch_db([[(USER_ID, "PENDING")]])
+
+    with patcher.start():
+        assert ensure_discovery_run_for_resume(RESUME_ID) is None
+
+    assert len(conns) == 1
+    assert len(conns[0].cursor_obj.executed) == 1
+
+
+def test_ensure_discovery_run_skips_missing_resume():
+    patcher, conns = _patch_db([[]])
+
+    with patcher.start():
+        assert ensure_discovery_run_for_resume(RESUME_ID) is None
+
+    assert len(conns) == 1
+    assert len(conns[0].cursor_obj.executed) == 1
+
+
+def test_ensure_discovery_run_returns_existing_pending_run():
+    # Resume exists and is COMPLETED, the insert hits the NOT EXISTS guard
+    # (no row returned), and the fallback SELECT finds a PENDING run.
+    patcher, conns = _patch_db([[(USER_ID, "COMPLETED"), None, (RUN_ID,)]])
+
+    with patcher.start():
+        assert ensure_discovery_run_for_resume(RESUME_ID) == RUN_ID
+
+    _, params = _sql_for(conns, "SELECT id FROM job_discovery_runs WHERE resume_id")
+    assert params == (RESUME_ID, "PENDING")
+
+
+def test_ensure_discovery_run_ignores_terminal_run():
+    patcher, _ = _patch_db([[(USER_ID, "COMPLETED"), None, None]])
+
+    with patcher.start():
+        assert ensure_discovery_run_for_resume(RESUME_ID) is None
+
+
+def test_recover_pending_runs_selects_stale_pending_runs():
+    patcher, conns = _patch_db([[(RUN_ID,)]])
+
+    with patcher.start():
+        assert JobDiscoveryService().recover_pending_runs() == [RUN_ID]
+
+    sql, params = conns[0].cursor_obj.executed[0]
+    assert "status = %s" in sql
+    assert "created_at < now() - %s * interval '1 minute'" in sql
+    assert params == ("PENDING", 5)
+
+
+def test_recover_pending_discovery_runs_delegates_to_service():
+    from app.workers.tasks.discovery import recover_pending_discovery_runs
+
+    with patch(
+        "app.modules.jobs.discovery_service.discovery_service.recover_pending_runs",
+        return_value=[RUN_ID],
+    ) as recover:
+        assert recover_pending_discovery_runs() == [RUN_ID]
+
+    recover.assert_called_once_with()
+
+
+def test_job_match_evaluation_normalizes_ai_output():
+    evaluation = JobMatchEvaluation(
+        relevance_score=75,
+        matching_skills=["  Python ", "python", 1, "Go"],
+        missing_skills="Kubernetes",
+        experience_assessment="  Strong   fit ",
+        explanation=None,
+    )
+
+    assert evaluation.matching_skills == ["Python", "Go"]
+    assert evaluation.missing_skills == []
+    assert evaluation.experience_assessment == "Strong fit"
+    assert evaluation.explanation == ""
+
+
+def test_job_match_evaluation_rejects_out_of_range_score():
+    with pytest.raises(ValueError):
+        JobMatchEvaluation(relevance_score=101)
+
+
+def test_evaluate_job_match_delegates_to_shared_ai_client():
+    expected = JobMatchEvaluation(
+        relevance_score=80,
+        matching_skills=["Python"],
+        missing_skills=["Kubernetes"],
+        experience_assessment="Fits",
+        explanation="Python evidence matches",
+    )
+    job = {"id": RUN_ID, "title": "Backend Engineer", "description": "Python role"}
+
+    with patch(
+        "app.modules.jobs.matching.ai_client.generate_structured",
+        return_value=expected,
+    ) as generate:
+        result = evaluate_job_match({"summary": "Backend engineer", "skills": ["Python"]}, job)
+
+    assert result is expected
+    prompt, response_model = generate.call_args.args
+    assert response_model is JobMatchEvaluation
+    assert "Backend Engineer" in prompt
+    assert "Python" in prompt
+    assert generate.call_args.kwargs["temperature"] == 0.0
+
+
+def test_match_jobs_for_discovery_run_writes_matches_and_updates_run():
+    from app.core.config import settings
+
+    job_row = (
+        RUN_ID,
+        "Backend Engineer",
+        "Acme",
+        None,
+        "Python role",
+        "full_time",
+        None,
+        None,
+        None,
+        None,
+    )
+    evaluation = JobMatchEvaluation(
+        relevance_score=82,
+        matching_skills=["Python"],
+        missing_skills=["Kubernetes"],
+        experience_assessment="Fits",
+        explanation="Python evidence matches",
+    )
+    patcher, conns = _patch_matching_db(
+        [
+            [(USER_ID, RESUME_ID, "2026-01-01")],
+            [({"summary": "Backend engineer", "skills": ["Python"]}, "2026-01-02")],
+            [job_row],
+            [],
+            [],
+        ]
+    )
+
+    with (
+        patcher.start(),
+        patch("app.modules.jobs.matching.evaluate_job_match", return_value=evaluation),
+    ):
+        assert match_jobs_for_discovery_run(RUN_ID) == 1
+
+    select_sql, select_params = _sql_for(conns, "FROM jobs j")
+    assert "NOT EXISTS" in select_sql
+    assert "m.resume_id IS NOT DISTINCT FROM %s" in select_sql
+    assert select_params == (
+        "2026-01-01",
+        USER_ID,
+        RESUME_ID,
+        "2026-01-02",
+        settings.matching_batch_size,
+    )
+
+    _, save_params = _sql_for(conns, "INSERT INTO job_matches")
+    assert save_params == (
+        USER_ID,
+        RUN_ID,
+        RESUME_ID,
+        0.82,
+        "Experience: Fits\n\nPython evidence matches",
+    )
+
+    _, update_params = _sql_for(conns, "matches_created = matches_created +")
+    assert update_params == (1, RUN_ID)
+
+
+def test_match_jobs_skips_individual_failures_and_keeps_successes():
+    job_rows = [
+        (RUN_ID, "Job A", "Acme", None, "desc", "full_time", None, None, None, None),
+        (USER_ID, "Job B", "Acme", None, "desc", "full_time", None, None, None, None),
+    ]
+    good = JobMatchEvaluation(relevance_score=70, explanation="ok")
+    patcher, conns = _patch_matching_db(
+        [
+            [(USER_ID, RESUME_ID, "2026-01-01")],
+            [({"summary": "Backend engineer"}, "2026-01-02")],
+            job_rows,
+            [],
+            [],
+        ]
+    )
+
+    with (
+        patcher.start(),
+        patch(
+            "app.modules.jobs.matching.evaluate_job_match",
+            side_effect=[good, AIRequestError("bad response")],
+        ),
+    ):
+        assert match_jobs_for_discovery_run(RUN_ID) == 1
+
+    _, update_params = _sql_for(conns, "matches_created = matches_created +")
+    assert update_params == (1, RUN_ID)
+
+
+def test_match_jobs_returns_zero_without_a_resume():
+    patcher, conns = _patch_matching_db([[(USER_ID, None, "2026-01-01")]])
+
+    with patcher.start():
+        assert match_jobs_for_discovery_run(RUN_ID) == 0
+
+    assert len(conns) == 1

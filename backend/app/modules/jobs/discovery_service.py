@@ -46,6 +46,7 @@ from app.modules.jobs.query_generation import (
 )
 from app.modules.jobs.repository import JobRepository, job_repository
 from app.modules.jobs.schemas import DiscoveryStatus, NormalizedJob
+from app.modules.resumes.schemas import ParseStatus
 
 logger = logging.getLogger(__name__)
 
@@ -432,11 +433,74 @@ class JobDiscoveryService:
             )
             conn.commit()
 
+    def recover_pending_runs(self, stale_minutes: int = 5) -> list[str]:
+        """Return ids of ``PENDING`` runs old enough to be re-enqueued.
+
+        A run is left ``PENDING`` when it was created but its enqueue failed.
+        The age filter gives the creating parse task's own retry the first
+        chance, so the periodic sweep does not race a fresh task.
+        """
+
+        with get_db_connection() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id FROM job_discovery_runs
+                WHERE status = %s
+                  AND created_at < now() - %s * interval '1 minute'
+                ORDER BY created_at
+                """,
+                (DiscoveryStatus.PENDING.value, stale_minutes),
+            )
+            return [str(row[0]) for row in cur.fetchall()]
+
     @staticmethod
     def _provider_error_json(provider_errors: dict[str, dict[str, str]]) -> str | None:
         if not provider_errors:
             return None
         return json.dumps({"providers": provider_errors}, ensure_ascii=False)
+
+
+def ensure_discovery_run_for_resume(resume_id: str) -> str | None:
+    """Return the discovery run id to enqueue for a parsed resume.
+
+    Creates one ``PENDING`` run per resume if none exists yet. Returns the id
+    of an existing ``PENDING`` run so a failed enqueue self-heals on the next
+    parse task delivery; returns ``None`` when the resume is missing, not
+    ``COMPLETED``, or already has a PROCESSING/COMPLETED/FAILED run.
+    """
+
+    with get_db_connection() as conn, conn.cursor() as cur:
+        cur.execute("SELECT user_id, parse_status FROM resumes WHERE id = %s", (resume_id,))
+        row = cur.fetchone()
+        if row is None or row[1] != ParseStatus.COMPLETED.value:
+            return None
+
+        user_id = str(row[0])
+        # One run per resume, enforced in SQL so duplicate task deliveries and
+        # the recovery sweep cannot create a second row.
+        cur.execute(
+            """
+            INSERT INTO job_discovery_runs (user_id, resume_id, status)
+            SELECT %s, %s, %s
+            WHERE NOT EXISTS (
+                SELECT 1 FROM job_discovery_runs WHERE resume_id = %s
+            )
+            RETURNING id
+            """,
+            (user_id, resume_id, DiscoveryStatus.PENDING.value, resume_id),
+        )
+        inserted = cur.fetchone()
+        conn.commit()
+
+        if inserted is not None:
+            return str(inserted[0])
+
+        cur.execute(
+            "SELECT id FROM job_discovery_runs WHERE resume_id = %s AND status = %s",
+            (resume_id, DiscoveryStatus.PENDING.value),
+        )
+        pending = cur.fetchone()
+        return str(pending[0]) if pending is not None else None
 
 
 discovery_service = JobDiscoveryService()

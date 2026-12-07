@@ -38,14 +38,26 @@ def parse_resume_task(resume_id: str) -> dict | None:
 
     # Imported lazily to avoid a circular import between the resumes package
     # (which exposes the API router) and the worker task module.
+    from app.modules.jobs.discovery_service import ensure_discovery_run_for_resume
     from app.modules.resumes.service import resume_service
+    from app.workers.tasks.discovery import enqueue_job_discovery
 
-    return resume_service.parse_resume(resume_id)
+    result = resume_service.parse_resume(resume_id)
+
+    # Kick off job discovery once the resume is parsed. Idempotent, so retries
+    # and duplicate deliveries do not create extra runs.
+    discovery_run_id = ensure_discovery_run_for_resume(resume_id)
+    if discovery_run_id is not None and not enqueue_job_discovery(discovery_run_id):
+        # Let Celery retry the task; the run stays PENDING for recovery.
+        raise RuntimeError(f"Failed to enqueue job discovery for run {discovery_run_id}")
+
+    return result
 
 
 @celery_app.task(name=RECOVER_RESUME_PARSING_TASK)
 def recover_resume_parsing_jobs() -> dict[str, int]:
-    """Re-enqueue pending resumes and recover stale ``PROCESSING`` jobs.
+    """Re-enqueue pending resumes, recover stale ``PROCESSING`` jobs, and
+    re-enqueue discovery runs whose enqueue failed.
 
     This is the worker-side replacement for the previous in-process FastAPI
     recovery loop. It is scheduled through Celery beat and is safe to run while
@@ -55,9 +67,16 @@ def recover_resume_parsing_jobs() -> dict[str, int]:
     # Imported lazily to avoid a circular import between the resumes package
     # (which exposes the API router) and the worker task module.
     from app.modules.resumes.service import resume_service
+    from app.workers.tasks.discovery import (
+        enqueue_job_discovery,
+        recover_pending_discovery_runs,
+    )
 
     resume_ids = resume_service.recover_incomplete_jobs()
     enqueued = sum(1 for resume_id in resume_ids if enqueue_resume_parse(resume_id))
+
+    discovery_run_ids = recover_pending_discovery_runs()
+    discovery_enqueued = sum(1 for run_id in discovery_run_ids if enqueue_job_discovery(run_id))
 
     if resume_ids:
         logger.info(
@@ -65,8 +84,19 @@ def recover_resume_parsing_jobs() -> dict[str, int]:
             len(resume_ids),
             enqueued,
         )
+    if discovery_run_ids:
+        logger.info(
+            "Job discovery recovery found %d run(s) and enqueued %d",
+            len(discovery_run_ids),
+            discovery_enqueued,
+        )
 
-    return {"found": len(resume_ids), "enqueued": enqueued}
+    return {
+        "found": len(resume_ids),
+        "enqueued": enqueued,
+        "discovery_found": len(discovery_run_ids),
+        "discovery_enqueued": discovery_enqueued,
+    }
 
 
 def enqueue_resume_parse(resume_id: str) -> bool:

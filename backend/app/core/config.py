@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     discovery_max_pages: int = 3
     discovery_max_jobs_per_provider: int = 60
     discovery_max_attempts: int = 3
+    matching_batch_size: int = 20
 
     cors_origins: list[str] = ["http://localhost:3000"]
 
