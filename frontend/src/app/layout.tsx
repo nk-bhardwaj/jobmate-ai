@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import { PT_Sans, PT_Mono, STIX_Two_Text } from "next/font/google";
+import { AuthProvider } from "../lib/auth/context";
 import "./globals.css";
 
 const editorial = STIX_Two_Text({
@@ -41,7 +42,7 @@ export default function RootLayout({
       className={`${editorial.variable} ${interfaceFont.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );
