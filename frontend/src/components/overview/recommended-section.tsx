@@ -108,7 +108,7 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
         </div>
 
         <Link
-          href="/recommended-jobs"
+          href="/jobs"
           className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition-colors duration-150 hover:text-teal-900"
         >
           View all

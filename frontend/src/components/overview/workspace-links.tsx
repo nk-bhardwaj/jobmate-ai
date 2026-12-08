@@ -4,25 +4,17 @@ import {
   ArrowRight,
   Bookmark,
   FileText,
-  Radar,
   Settings,
   Sparkles,
 } from "lucide-react";
 
 const LINKS = [
   {
-    href: "/discovery",
-    label: "Job Discovery",
-    description: "Recent discovery runs across verified sources",
-    icon: Radar,
-    iconBg: "bg-teal-50 text-teal-700",
-  },
-  {
-    href: "/recommended-jobs",
-    label: "Recommended Jobs",
-    description: "Highest-relevance matches, ranked by evidence",
+    href: "/jobs",
+    label: "Jobs",
+    description: "Run discovery and review roles matched to your resume",
     icon: Sparkles,
-    iconBg: "bg-indigo-50 text-indigo-700",
+    iconBg: "bg-teal-50 text-teal-700",
   },
   {
     href: "/resumes",

@@ -1,74 +1,19 @@
 import Link from "next/link";
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, FileText, Loader2 } from "lucide-react";
+import {
+  FileTypeBadge,
+  StatusBadge,
+  formatDate,
+  type ResumeSummary,
+} from "../resumes/resume-meta";
 
-export interface ResumeSummary {
-  id: string;
-  file_name: string;
-  file_type: string;
-  parse_status: string;
-  created_at: string;
-}
-
-const STATUS_META: Record<string, { badgeClass: string; dotClass: string }> = {
-  COMPLETED: {
-    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
-    dotClass: "bg-emerald-500",
-  },
-  FAILED: {
-    badgeClass: "bg-red-50 text-red-800 border-red-200/80",
-    dotClass: "bg-red-500",
-  },
-  PROCESSING: {
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
-    dotClass: "bg-amber-500",
-  },
-};
+export type { ResumeSummary };
 
 const EXTRACTION_SIGNALS = [
   "Core technical skills & domain competencies",
   "Role progression, seniority & verified tenure",
   "Continuous scoring against newly discovered jobs",
 ];
-
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function getFileExtensionLabel(fileName: string, fileType: string): {
-  label: string;
-  badgeClass: string;
-} {
-  if (fileType === "application/pdf" || fileName.toLowerCase().endsWith(".pdf")) {
-    return { label: "PDF", badgeClass: "bg-rose-50 text-rose-700 border-rose-200/80" };
-  }
-  if (fileName.toLowerCase().endsWith(".docx")) {
-    return { label: "DOCX", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80" };
-  }
-  if (fileName.toLowerCase().endsWith(".doc")) {
-    return { label: "DOC", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80" };
-  }
-  return { label: "DOC", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? {
-    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
-    dotClass: "bg-slate-400",
-  };
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${meta.badgeClass}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} aria-hidden="true" />
-      {status}
-    </span>
-  );
-}
 
 export function ResumeSection({
   resumes,
@@ -188,7 +133,6 @@ export function ResumeSection({
 
       <ul className="divide-y divide-slate-100">
         {resumes.map((resume) => {
-          const ext = getFileExtensionLabel(resume.file_name, resume.file_type);
           const isOpening = openingId === resume.id;
           return (
             <li
@@ -196,11 +140,7 @@ export function ResumeSection({
               className="flex items-center justify-between gap-4 px-6 py-4 transition-colors duration-150 hover:bg-slate-50/80"
             >
               <div className="flex min-w-0 items-center gap-3.5">
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-mono text-[10px] font-semibold ${ext.badgeClass}`}
-                >
-                  {ext.label}
-                </div>
+                <FileTypeBadge fileName={resume.file_name} fileType={resume.file_type} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-900">
                     {resume.file_name}

@@ -34,22 +34,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (restoredRef.current) return;
     restoredRef.current = true;
 
-    if (!getAccessToken()) {
-      setIsLoading(false);
-      return;
-    }
-
-    getCurrentUser()
-      .then((u) => setUser(u))
-      .catch((error) => {
+    async function restore() {
+      try {
+        if (!getAccessToken()) return;
+        setUser(await getCurrentUser());
+      } catch (error) {
         if (isAuthError(error)) {
           // Token is invalid/expired: clear it and end the session.
           logoutApi().catch(() => undefined);
           setUser(null);
         }
         // Other errors (network, 5xx): keep the token, stay signed out of context but stop loading.
-      })
-      .finally(() => setIsLoading(false));
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    void restore();
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

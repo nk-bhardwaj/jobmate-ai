@@ -6,7 +6,6 @@ import {
   Bookmark,
   FileText,
   LayoutDashboard,
-  Radar,
   Settings,
   Sparkles,
 } from "lucide-react";
@@ -23,8 +22,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard, group: "Workspace" },
-  { href: "/discovery", label: "Job Discovery", icon: Radar, group: "Workspace" },
-  { href: "/recommended-jobs", label: "Recommended Jobs", icon: Sparkles, group: "Workspace" },
+  { href: "/jobs", label: "Jobs", icon: Sparkles, group: "Workspace" },
   { href: "/resumes", label: "My Resumes", icon: FileText, group: "Dossiers" },
   { href: "/saved-jobs", label: "Saved Jobs", icon: Bookmark, group: "Dossiers" },
   { href: "/activity", label: "Activity", icon: Activity, group: "System" },

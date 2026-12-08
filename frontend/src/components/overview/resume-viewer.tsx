@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { ExternalLink, FileText, X } from "lucide-react";
+import { Download, ExternalLink, FileText, X } from "lucide-react";
 
 export function ResumeViewer({
   name,
@@ -44,6 +44,14 @@ export function ResumeViewer({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={url}
+              download={name}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-950"
+            >
+              <Download size={13} aria-hidden="true" />
+              Download
+            </a>
             <a
               href={url}
               target="_blank"
