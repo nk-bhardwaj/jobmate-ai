@@ -67,5 +67,34 @@ def test() -> None:
     _run_command(["pytest"])
 
 
+@app.command()
+def worker() -> None:
+    """Start the Celery worker."""
+    _run_command(
+        [
+            "celery",
+            "-A",
+            "app.workers.celery_app:celery_app",
+            "worker",
+            "--pool=solo",
+            "--loglevel=info",
+        ]
+    )
+
+
+@app.command()
+def beat() -> None:
+    """Start the Celery Beat scheduler."""
+    _run_command(
+        [
+            "celery",
+            "-A",
+            "app.workers.celery_app:celery_app",
+            "beat",
+            "--loglevel=info",
+        ]
+    )
+
+
 if __name__ == "__main__":
     app()

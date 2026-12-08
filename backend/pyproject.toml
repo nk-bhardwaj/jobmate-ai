@@ -38,6 +38,8 @@ lint = "app.cli:lint"
 format = "app.cli:format_code"
 format-check = "app.cli:format_check"
 test = "app.cli:test"
+worker = "app.cli:worker"
+beat = "app.cli:beat"
 
 [dependency-groups]
 dev = [
