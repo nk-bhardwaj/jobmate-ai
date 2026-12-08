@@ -18,6 +18,7 @@ import json
 import logging
 from typing import Any
 
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.ai import ai_client
@@ -142,23 +143,34 @@ def _save_match(
     resume_id: str,
     evaluation: JobMatchEvaluation,
 ) -> None:
-    summary = evaluation.explanation or evaluation.experience_assessment
-    if evaluation.experience_assessment and evaluation.explanation:
-        summary = f"Experience: {evaluation.experience_assessment}\n\n{evaluation.explanation}"
-    if not summary:
-        summary = None
+    summary = evaluation.explanation or evaluation.experience_assessment or None
 
     with get_db_connection() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            INSERT INTO job_matches (user_id, job_id, resume_id, relevance_score, relevance_summary)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO job_matches (
+                user_id, job_id, resume_id, relevance_score, relevance_summary,
+                matching_skills, missing_skills, experience_assessment
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             ON CONFLICT (user_id, job_id) DO UPDATE SET
                 resume_id = EXCLUDED.resume_id,
                 relevance_score = EXCLUDED.relevance_score,
-                relevance_summary = EXCLUDED.relevance_summary
+                relevance_summary = EXCLUDED.relevance_summary,
+                matching_skills = EXCLUDED.matching_skills,
+                missing_skills = EXCLUDED.missing_skills,
+                experience_assessment = EXCLUDED.experience_assessment
             """,
-            (user_id, job_id, resume_id, evaluation.relevance_score / 100.0, summary),
+            (
+                user_id,
+                job_id,
+                resume_id,
+                evaluation.relevance_score / 100.0,
+                summary,
+                Jsonb(evaluation.matching_skills),
+                Jsonb(evaluation.missing_skills),
+                evaluation.experience_assessment or None,
+            ),
         )
         conn.commit()
 

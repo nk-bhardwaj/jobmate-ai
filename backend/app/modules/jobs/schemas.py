@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 from typing import Any
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -88,3 +89,66 @@ class NormalizedJob(BaseModel):
         ):
             raise ValueError("salary_period is required when a salary value is present")
         return self
+
+
+class DiscoveryRequest(BaseModel):
+    """Start a discovery run for one of the caller's parsed resumes."""
+
+    resume_id: UUID
+
+
+class DiscoveryRunResponse(BaseModel):
+    id: str
+    resume_id: str | None = None
+    status: DiscoveryStatus
+    jobs_found: int = 0
+    matches_created: int = 0
+    error: str | None = None
+    created_at: datetime
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+
+
+class JobMatchResponse(BaseModel):
+    """User-specific AI evaluation of one job."""
+
+    job_id: str
+    relevance_score: int = Field(ge=0, le=100)
+    explanation: str | None = None
+    matching_skills: list[str] = Field(default_factory=list)
+    missing_skills: list[str] = Field(default_factory=list)
+    experience_assessment: str | None = None
+    resume_id: str | None = None
+    matched_at: datetime | None = None
+
+
+class JobResponse(BaseModel):
+    id: str
+    provider: str
+    external_id: str
+    title: str
+    company: str | None = None
+    location: str | None = None
+    description: str | None = None
+    employment_type: EmploymentType
+    salary_min: float | None = None
+    salary_max: float | None = None
+    currency: str | None = None
+    salary_period: SalaryPeriod | None = None
+    application_url: str
+    posted_at: datetime | None = None
+
+
+class JobDetailResponse(JobResponse):
+    match: JobMatchResponse | None = None
+
+
+class RecommendedJobResponse(JobResponse):
+    match: JobMatchResponse
+
+
+class RecommendedJobsResponse(BaseModel):
+    items: list[RecommendedJobResponse]
+    total: int
+    limit: int
+    offset: int

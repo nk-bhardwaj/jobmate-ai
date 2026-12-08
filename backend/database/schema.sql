@@ -104,6 +104,9 @@ CREATE TABLE job_matches (
     relevance_score NUMERIC(5, 4) NOT NULL
         CHECK (relevance_score >= 0 AND relevance_score <= 1),
     relevance_summary TEXT,
+    matching_skills JSONB NOT NULL DEFAULT '[]'::jsonb,
+    missing_skills JSONB NOT NULL DEFAULT '[]'::jsonb,
+    experience_assessment TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT job_matches_user_job_key UNIQUE (user_id, job_id)
