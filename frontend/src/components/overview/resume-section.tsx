@@ -76,12 +76,16 @@ export function ResumeSection({
   openingId,
   viewError,
   onView,
+  showEmptyState = true,
+  showManageLink = true,
 }: {
   resumes: ResumeSummary[] | null;
   error: boolean;
   openingId: string | null;
   viewError: string | null;
   onView: (resume: ResumeSummary) => void;
+  showEmptyState?: boolean;
+  showManageLink?: boolean;
 }) {
   if (error) {
     return (
@@ -113,6 +117,7 @@ export function ResumeSection({
   }
 
   if (resumes.length === 0) {
+    if (!showEmptyState) return null;
     return (
       <section className="card-elevated overflow-hidden">
         <div className="grid gap-8 p-7 md:grid-cols-12 md:p-8">
@@ -170,13 +175,15 @@ export function ResumeSection({
             {resumes.length}
           </span>
         </div>
-        <Link
-          href="/resumes"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition-colors duration-150 hover:text-teal-900"
-        >
-          Manage
-          <ArrowRight size={13} aria-hidden="true" />
-        </Link>
+        {showManageLink && (
+          <Link
+            href="/resumes"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition-colors duration-150 hover:text-teal-900"
+          >
+            Manage
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       <ul className="divide-y divide-slate-100">

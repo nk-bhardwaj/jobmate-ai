@@ -25,7 +25,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(() => getAccessToken() !== null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Guards against duplicate initial auth checks (e.g. React StrictMode double-invoking effects).
   const restoredRef = useRef(false);
@@ -34,7 +34,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (restoredRef.current) return;
     restoredRef.current = true;
 
-    if (!getAccessToken()) return;
+    if (!getAccessToken()) {
+      setIsLoading(false);
+      return;
+    }
 
     getCurrentUser()
       .then((u) => setUser(u))
