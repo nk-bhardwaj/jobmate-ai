@@ -1,26 +1,6 @@
-
 import type { Metadata } from "next";
-import { PT_Sans, PT_Mono, STIX_Two_Text } from "next/font/google";
 import { AuthProvider } from "../lib/auth/context";
 import "./globals.css";
-
-const editorial = STIX_Two_Text({
-  variable: "--font-editorial",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const interfaceFont = PT_Sans({
-  variable: "--font-interface",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-
-const mono = PT_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -37,10 +17,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${editorial.variable} ${interfaceFont.variable} ${mono.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>
       </body>

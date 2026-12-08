@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Menu } from "lucide-react";
+import { ChevronRight, LogOut, Menu } from "lucide-react";
 
 export interface Crumb {
   label: string;
@@ -29,31 +29,37 @@ export function Topbar({
   onLogout: () => void;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background px-4 py-3 md:px-8">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md md:px-8">
+      <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
           onClick={onOpenNav}
           aria-label="Open navigation"
-          className="p-1 text-muted hover:text-foreground md:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 md:hidden"
         >
-          <Menu size={20} aria-hidden="true" />
+          <Menu size={18} aria-hidden="true" />
         </button>
-        <nav aria-label="Breadcrumb">
-          <ol className="flex items-center gap-2 text-sm">
+
+        <nav aria-label="Breadcrumb" className="min-w-0">
+          <ol className="flex items-center gap-1.5 text-[13px]">
             {breadcrumbs.map((crumb, index) => (
-              <li key={`${crumb.label}-${index}`} className="flex items-center gap-2">
+              <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1.5">
                 {index > 0 && (
-                  <span aria-hidden="true" className="text-muted">
-                    /
-                  </span>
+                  <ChevronRight
+                    size={14}
+                    aria-hidden="true"
+                    className="shrink-0 text-slate-400"
+                  />
                 )}
                 {crumb.href ? (
-                  <Link href={crumb.href} className="text-muted transition-colors hover:text-foreground">
+                  <Link
+                    href={crumb.href}
+                    className="truncate font-medium text-slate-500 transition-colors duration-150 hover:text-slate-900"
+                  >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="font-medium text-foreground">
+                  <span aria-current="page" className="truncate font-semibold text-slate-900">
                     {crumb.label}
                   </span>
                 )}
@@ -63,20 +69,25 @@ export function Topbar({
         </nav>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 items-center justify-center bg-primary font-mono text-xs text-on-primary"
-        >
-          {getInitials(userName)}
-        </span>
-        <span className="hidden text-sm text-foreground sm:inline">{userName ?? "…"}</span>
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="flex items-center gap-2.5 rounded-full border border-slate-200/90 bg-slate-50/80 py-1 pr-3 pl-1">
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-teal-800 text-[11px] font-semibold text-white"
+          >
+            {getInitials(userName)}
+          </span>
+          <span className="hidden max-w-[150px] truncate text-xs font-semibold text-slate-700 sm:inline">
+            {userName ?? "…"}
+          </span>
+        </div>
+
         <button
           type="button"
           onClick={onLogout}
-          className="flex items-center gap-2 border border-border px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-2xs transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
         >
-          <LogOut size={14} aria-hidden="true" />
+          <LogOut size={13} aria-hidden="true" />
           <span className="hidden sm:inline">Sign out</span>
         </button>
       </div>

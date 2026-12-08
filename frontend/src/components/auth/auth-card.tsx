@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Lock } from "lucide-react";
 import { ApiError } from "../../lib/api/client";
 import { useAuth } from "../../lib/auth/context";
 import { AuthToggle, type AuthMode } from "./auth-toggle";
@@ -63,15 +64,18 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
   }
 
   return (
-    <div className="border border-border bg-surface">
-      <div className="p-8">
-        <p className="eyebrow text-muted">Workspace access</p>
-        <h1 className="editorial-heading mt-2">{mode === "login" ? "Sign in" : "Register"}</h1>
-        <p className="mt-3 text-muted">
-          {mode === "login"
-            ? "Access your resume dossiers, discovery runs, and evaluated job recommendations."
-            : "Create your Northline profile and start building your dossier."}
-        </p>
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_12px_36px_-8px_rgba(15,23,42,0.08)]">
+      <div className="p-7 sm:p-8">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+            {mode === "login" ? "Welcome back" : "Create your account"}
+          </h2>
+          <p className="mt-1.5 text-sm text-slate-500">
+            {mode === "login"
+              ? "Sign in to access your resume dossiers and matches."
+              : "Set up your Northline workspace in seconds."}
+          </p>
+        </div>
 
         <div className="mt-6">
           <AuthToggle mode={mode} onChange={switchMode} />
@@ -80,9 +84,12 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
         <AuthForm mode={mode} error={error} submitting={submitting} onSubmit={handleSubmit} />
       </div>
 
-      <div className="flex items-center justify-between border-t border-border px-8 py-3 font-mono text-[11px] text-muted">
-        <span>Private session</span>
-        <span>Northline</span>
+      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-7 py-3 text-xs text-slate-500 sm:px-8">
+        <span className="inline-flex items-center gap-1.5">
+          <Lock size={12} className="text-teal-700" aria-hidden="true" />
+          Encrypted session
+        </span>
+        <span className="font-medium text-slate-600">Northline</span>
       </div>
     </div>
   );

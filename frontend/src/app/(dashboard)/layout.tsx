@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useAuth } from "../../lib/auth/context";
 import { NAV_ITEMS, SidebarContent } from "../../components/dashboard/sidebar";
 import { Topbar } from "../../components/dashboard/topbar";
+import { BrandMark } from "../../components/ui/brand-mark";
 
 export default function DashboardLayout({
   children,
@@ -20,6 +21,15 @@ export default function DashboardLayout({
   useEffect(() => {
     if (!isLoading && !isAuthenticated) router.replace("/login");
   }, [isLoading, isAuthenticated, router]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setDrawerOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   const segments = pathname.split("/").filter(Boolean);
   const breadcrumbs = [
@@ -40,16 +50,21 @@ export default function DashboardLayout({
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="flex flex-1 items-center justify-center p-8 text-sm text-muted">
-        {isLoading ? "Loading…" : "Redirecting to sign in…"}
+      <div className="auth-ambient flex flex-1 items-center justify-center p-8">
+        <div className="flex flex-col items-center gap-3.5 text-center">
+          <BrandMark className="h-10 w-10 shadow-sm" />
+          <p className="text-xs font-medium text-slate-500">
+            {isLoading ? "Loading workspace…" : "Redirecting to sign in…"}
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-1">
-      {/* Desktop sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-surface md:sticky md:top-0 md:block md:h-screen">
+    <div className="flex flex-1 bg-background">
+      {/* Desktop persistent navigation rail */}
+      <aside className="hidden w-[252px] shrink-0 border-r border-slate-200/80 bg-white md:sticky md:top-0 md:block md:h-screen">
         <SidebarContent pathname={pathname} />
       </aside>
 
@@ -61,28 +76,33 @@ export default function DashboardLayout({
           onLogout={handleLogout}
         />
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-8">
+          <div className="mx-auto w-full max-w-[1240px]">{children}</div>
+        </main>
       </div>
 
-      {/* Mobile drawer */}
+      {/* Mobile navigation drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div
+          className="fixed inset-0 z-50 md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace navigation"
+        >
           <div
-            className="absolute inset-0 bg-foreground/40"
+            className="absolute inset-0 bg-slate-950/40 backdrop-blur-xs"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
-          <div className="absolute inset-y-0 left-0 w-64 border-r border-border bg-surface shadow-lg">
-            <div className="flex justify-end p-2">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close navigation"
-                className="p-1 text-muted hover:text-foreground"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
+          <div className="relative flex h-full w-72 flex-col border-r border-slate-200 bg-white shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close navigation"
+              className="absolute top-3.5 right-3.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
             <SidebarContent pathname={pathname} onNavigate={() => setDrawerOpen(false)} />
           </div>
         </div>

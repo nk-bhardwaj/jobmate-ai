@@ -8,20 +8,29 @@ export function AuthToggle({
   onChange: (mode: AuthMode) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-1 border border-border bg-background-secondary p-1">
-      {(["login", "signup"] as const).map((m) => (
-        <button
-          key={m}
-          type="button"
-          onClick={() => onChange(m)}
-          aria-pressed={mode === m}
-          className={`px-3 py-2 text-sm font-medium transition-colors ${
-            mode === m ? "border border-border bg-surface text-foreground" : "text-muted"
-          }`}
-        >
-          {m === "login" ? "Sign in" : "Register"}
-        </button>
-      ))}
+    <div
+      role="group"
+      aria-label="Authentication mode"
+      className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1"
+    >
+      {(["login", "signup"] as const).map((m) => {
+        const active = mode === m;
+        return (
+          <button
+            key={m}
+            type="button"
+            onClick={() => onChange(m)}
+            aria-pressed={active}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-150 ${
+              active
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            {m === "login" ? "Sign in" : "Create account"}
+          </button>
+        );
+      })}
     </div>
   );
 }

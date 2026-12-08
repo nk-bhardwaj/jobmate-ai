@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import type { AuthMode } from "./auth-toggle";
 import { PasswordInput, inputClass } from "./password-input";
 
@@ -20,34 +21,47 @@ export function AuthForm({
       {error && (
         <div
           role="alert"
-          className="mt-4 border border-error bg-error-container px-3 py-2 text-on-error-container"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed text-red-800"
         >
-          {error}
+          <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" aria-hidden="true" />
+          <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
         {mode === "signup" && (
-          <label className="flex flex-col gap-1">
-            <span className="eyebrow text-muted">Full name</span>
-            <input type="text" name="name" required autoComplete="name" className={inputClass} />
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-slate-700">Full name</span>
+            <input
+              type="text"
+              name="name"
+              required
+              autoComplete="name"
+              placeholder="Jane Doe"
+              className={inputClass}
+            />
           </label>
         )}
 
-        <label className="flex flex-col gap-1">
-          <span className="eyebrow text-muted">Email address</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium text-slate-700">Email address</span>
           <input
             type="email"
             name="email"
             required
             autoComplete="email"
-            placeholder="user@example.com"
+            placeholder="name@company.com"
             className={inputClass}
           />
         </label>
 
-        <label className="flex flex-col gap-1">
-          <span className="eyebrow text-muted">Password</span>
+        <label className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-medium text-slate-700">Password</span>
+            {mode === "signup" && (
+              <span className="text-[11px] text-slate-400">Minimum 8 characters</span>
+            )}
+          </div>
           <PasswordInput
             name="password"
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
@@ -57,13 +71,14 @@ export function AuthForm({
         </label>
 
         {mode === "signup" && (
-          <label className="flex flex-col gap-1">
-            <span className="eyebrow text-muted">Confirm password</span>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-slate-700">Confirm password</span>
             <input
               type="password"
               name="confirm"
               required
               autoComplete="new-password"
+              placeholder="Re-enter your password"
               className={inputClass}
             />
           </label>
@@ -72,15 +87,19 @@ export function AuthForm({
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 bg-primary px-4 py-2.5 font-medium text-on-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-teal-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting
-            ? mode === "login"
-              ? "Signing in…"
-              : "Creating account…"
-            : mode === "login"
-              ? "Sign in to workspace"
-              : "Create account"}
+          {submitting ? (
+            <>
+              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+              {mode === "login" ? "Signing in…" : "Creating account…"}
+            </>
+          ) : (
+            <>
+              {mode === "login" ? "Sign in to workspace" : "Create account"}
+              <ArrowRight size={15} aria-hidden="true" />
+            </>
+          )}
         </button>
       </form>
     </>

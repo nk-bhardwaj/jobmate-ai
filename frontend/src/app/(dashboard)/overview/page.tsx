@@ -93,23 +93,41 @@ export default function OverviewPage() {
   }
 
   const hasResumes = resumes !== null && resumes.length > 0;
+  const hasRecommendations = jobs.length > 0;
 
   return (
-    <div className="flex w-full flex-col gap-12">
+    <div className="flex w-full flex-col gap-8">
       <OverviewHeader name={isLoading ? undefined : user?.name} showUpload={hasResumes} />
-
-      <ResumeSection
-        resumes={resumes}
-        error={resumesError}
-        openingId={openingId}
-        viewError={viewError}
-        onView={openResume}
-      />
 
       {stats && <StatsSection stats={stats} />}
 
-      <RecommendedSection jobs={jobs} />
+      {hasRecommendations ? (
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <RecommendedSection jobs={jobs} />
+          </div>
+          <div className="lg:col-span-5">
+            <ResumeSection
+              resumes={resumes}
+              error={resumesError}
+              openingId={openingId}
+              viewError={viewError}
+              onView={openResume}
+            />
+          </div>
+        </div>
+      ) : (
+        <ResumeSection
+          resumes={resumes}
+          error={resumesError}
+          openingId={openingId}
+          viewError={viewError}
+          onView={openResume}
+        />
+      )}
+
       {resumes !== null && !resumesError && !hasResumes && <HowItWorks />}
+
       <WorkspaceLinks />
 
       {preview && <ResumeViewer name={preview.name} url={preview.url} onClose={closePreview} />}
