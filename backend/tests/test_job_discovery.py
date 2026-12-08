@@ -912,13 +912,16 @@ def test_match_jobs_for_discovery_run_writes_matches_and_updates_run():
     )
 
     _, save_params = _sql_for(conns, "INSERT INTO job_matches")
-    assert save_params == (
+    assert save_params[0:5] == (
         USER_ID,
         RUN_ID,
         RESUME_ID,
         0.82,
-        "Experience: Fits\n\nPython evidence matches",
+        "Python evidence matches",
     )
+    assert save_params[5].obj == ["Python"]
+    assert save_params[6].obj == ["Kubernetes"]
+    assert save_params[7] == "Fits"
 
     _, update_params = _sql_for(conns, "matches_created = matches_created +")
     assert update_params == (1, RUN_ID)
