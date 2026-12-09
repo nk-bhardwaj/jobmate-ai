@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Building2, ExternalLink, MapPin } from "lucide-react";
 import type { RecommendedJob } from "./types";
+import { CompanyLogo } from "./company-logo";
 
 function scoreTier(score: number): { label: string; textClass: string } {
   if (score >= 80) return { label: "Strong fit", textClass: "text-teal-700" };
@@ -57,6 +58,11 @@ export function RecommendedJobsList({
                   href={`/jobs/${job.id}`}
                   className="flex min-w-0 flex-1 items-center gap-3 text-left transition-colors hover:opacity-90"
                 >
+                  <CompanyLogo
+                    company={job.company}
+                    fallback={job.title}
+                    applicationUrl={job.application_url}
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-black">{job.title}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">

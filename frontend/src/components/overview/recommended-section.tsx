@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
+import { CompanyLogo } from "../jobs/company-logo";
 
 export interface RecommendedJob {
   id: string;
   title: string;
   company: string | null;
   location: string | null;
+  application_url: string;
   match: { relevance_score: number };
 }
 
@@ -75,8 +77,14 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
                 href={`/jobs/${job.id}`}
                 className="flex items-center justify-between gap-4 py-3.5 transition-colors duration-150 hover:bg-slate-50/60"
               >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-black">{job.title}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <CompanyLogo
+                    company={job.company}
+                    fallback={job.title}
+                    applicationUrl={job.application_url}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-black">{job.title}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
                     {job.company && (
                       <span className="inline-flex items-center gap-1 truncate">
@@ -92,6 +100,7 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
                     )}
                     {!job.company && !job.location && <span>—</span>}
                   </div>
+                </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-3">
