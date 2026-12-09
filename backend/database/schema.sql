@@ -114,3 +114,13 @@ CREATE TABLE job_matches (
 
 -- Personalized job feed, best matches first
 CREATE INDEX idx_job_matches_user_score ON job_matches(user_id, relevance_score DESC);
+
+-- Gmail OAuth connections: one per user. Only the encrypted refresh token is
+-- stored; reconnect updates the existing row.
+CREATE TABLE gmail_connections (
+    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    encrypted_refresh_token TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

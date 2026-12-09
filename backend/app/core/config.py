@@ -58,5 +58,12 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
 
+    # Gmail OAuth (Google "Web application" client). Only the refresh token is
+    # persisted, encrypted with token_encryption_key (a Fernet key).
+    gmail_client_id: str | None = None
+    gmail_client_secret: str | None = None
+    gmail_redirect_uri: str = "http://localhost:8000/api/v1/gmail/callback"
+    token_encryption_key: str | None = None
+
 
 settings = Settings()
