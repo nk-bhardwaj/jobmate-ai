@@ -59,14 +59,14 @@ export function WorkspaceLinks() {
         <span className="text-xs font-medium text-slate-500">{LINKS.length} tools</span>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-white">
         {LINKS.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className="card-elevated group flex items-start justify-between gap-4 p-5 transition-all duration-150 hover:border-slate-300/90"
+              className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-100/50 last:border-0 transition-all duration-150 hover:bg-slate-50/80"
             >
               <div className="flex min-w-0 items-start gap-3.5">
                 <span
@@ -75,7 +75,7 @@ export function WorkspaceLinks() {
                   <Icon size={17} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-slate-900 transition-colors duration-150 group-hover:text-teal-800">
+                  <span className="block text-sm font-semibold text-slate-900 transition-colors duration-150">
                     {item.label}
                   </span>
                   <span className="mt-1 block text-xs leading-relaxed text-slate-500">
@@ -85,7 +85,7 @@ export function WorkspaceLinks() {
               </div>
               <ArrowRight
                 size={15}
-                className="mt-1 shrink-0 text-slate-400 transition-colors duration-150 group-hover:text-teal-700"
+                className="mt-1 shrink-0 text-slate-400 transition-colors duration-150"
                 aria-hidden="true"
               />
             </Link>

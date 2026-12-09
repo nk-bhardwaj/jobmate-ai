@@ -107,16 +107,16 @@ export function StatsSection({ stats }: { stats: UserStats }) {
         )}
       </div>
 
-      {/* Primary KPI Bento Cards */}
-      <dl className="grid gap-4 sm:grid-cols-3">
+      {/* Primary KPI Strip */}
+      <div className="flex flex-wrap gap-4 sm:grid sm:grid-cols-3">
         {primary.map((item) => {
           const Icon = item.icon;
           return (
             <div
               key={item.label}
-              className="card-elevated flex flex-col justify-between p-5"
+              className="flex flex-col items-center justify-between gap-3 p-4 border-b border-slate-100"
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-2">
                 <dt className="text-xs font-semibold text-slate-500">{item.label}</dt>
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-xl ${item.iconBg}`}
@@ -125,7 +125,7 @@ export function StatsSection({ stats }: { stats: UserStats }) {
                 </span>
               </div>
 
-              <div className="mt-3 flex items-baseline justify-between gap-2">
+              <div className="mt-2 flex items-baseline justify-between gap-2">
                 <dd className="text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">
                   {item.value.toLocaleString()}
                 </dd>
@@ -136,7 +136,7 @@ export function StatsSection({ stats }: { stats: UserStats }) {
                 )}
               </div>
 
-              <div className="mt-4">
+              <div>
                 {item.progress !== null && (
                   <div className="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
@@ -150,19 +150,19 @@ export function StatsSection({ stats }: { stats: UserStats }) {
             </div>
           );
         })}
-      </dl>
+      </div>
 
       {/* Secondary Telemetry Strip */}
-      <dl className="card-elevated grid grid-cols-2 divide-y divide-slate-100 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 border-t border-slate-100 border-b border-slate-100">
         {secondary.map((item) => (
-          <div key={item.label} className="flex items-center justify-between gap-3 px-5 py-3.5">
+          <div key={item.label} className="flex items-center justify-between gap-2 px-3">
             <dt className="text-xs font-medium text-slate-500">{item.label}</dt>
             <dd className="font-mono text-sm font-semibold text-slate-900">
               <span>{item.value}</span>
             </dd>
           </div>
         ))}
-      </dl>
+      </div>
     </section>
   );
 }

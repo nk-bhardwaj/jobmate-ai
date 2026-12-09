@@ -31,7 +31,7 @@ export function HowItWorks() {
         <span className="text-xs font-medium text-slate-500">3-step pipeline</span>
       </div>
 
-      <ol className="card-elevated divide-y divide-slate-100 overflow-hidden">
+      <ol className="divide-y divide-slate-100">
         {STEPS.map((step, index) => {
           const Icon = step.icon;
           return (

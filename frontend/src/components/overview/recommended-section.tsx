@@ -93,8 +93,8 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
   if (jobs.length === 0) return null;
 
   return (
-    <section aria-labelledby="recommended-heading" className="card-elevated overflow-hidden">
-      <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-4">
+    <section aria-labelledby="recommended-heading" className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <h2 id="recommended-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
             Recommended opportunities
@@ -113,7 +113,7 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
         </Link>
       </div>
 
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-slate-100 bg-white rounded-xl">
         {jobs.map((job) => {
           const score = Math.max(0, Math.min(100, Math.round(job.match.relevance_score)));
           const tier = getScoreTier(score);
