@@ -70,35 +70,37 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
           const tier = scoreTier(score);
 
           return (
-            <li
-              key={job.id}
-              className="flex items-center justify-between gap-4 py-3.5 transition-colors duration-150 hover:bg-slate-50/60"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-black">{job.title}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-                  {job.company && (
-                    <span className="inline-flex items-center gap-1 truncate">
-                      <Building2 size={12} className="text-slate-400" aria-hidden="true" />
-                      {job.company}
-                    </span>
-                  )}
-                  {job.location && (
-                    <span className="inline-flex items-center gap-1 truncate">
-                      <MapPin size={12} className="text-slate-400" aria-hidden="true" />
-                      {job.location}
-                    </span>
-                  )}
-                  {!job.company && !job.location && <span>—</span>}
+            <li key={job.id}>
+              <Link
+                href={`/jobs/${job.id}`}
+                className="flex items-center justify-between gap-4 py-3.5 transition-colors duration-150 hover:bg-slate-50/60"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-black">{job.title}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    {job.company && (
+                      <span className="inline-flex items-center gap-1 truncate">
+                        <Building2 size={12} className="text-slate-400" aria-hidden="true" />
+                        {job.company}
+                      </span>
+                    )}
+                    {job.location && (
+                      <span className="inline-flex items-center gap-1 truncate">
+                        <MapPin size={12} className="text-slate-400" aria-hidden="true" />
+                        {job.location}
+                      </span>
+                    )}
+                    {!job.company && !job.location && <span>—</span>}
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex shrink-0 items-center gap-3">
-                <span className={`hidden text-xs font-medium sm:inline ${tier.textClass}`}>
-                  {tier.label}
-                </span>
-                <ScoreRing score={score} strokeClass={tier.strokeClass} />
-              </div>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className={`hidden text-xs font-medium sm:inline ${tier.textClass}`}>
+                    {tier.label}
+                  </span>
+                  <ScoreRing score={score} strokeClass={tier.strokeClass} />
+                </div>
+              </Link>
             </li>
           );
         })}

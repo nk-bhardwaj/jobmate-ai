@@ -4,10 +4,10 @@ import Link from "next/link";
 import {
   Activity,
   Bookmark,
+  Briefcase,
   FileText,
   LayoutDashboard,
   Settings,
-  Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { siteConfig } from "../../config/site";
@@ -22,7 +22,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard, group: "Workspace" },
-  { href: "/jobs", label: "Jobs", icon: Sparkles, group: "Workspace" },
+  { href: "/jobs", label: "Jobs", icon: Briefcase, group: "Workspace" },
   { href: "/resumes", label: "My Resumes", icon: FileText, group: "Dossiers" },
   { href: "/saved-jobs", label: "Saved Jobs", icon: Bookmark, group: "Dossiers" },
   { href: "/activity", label: "Activity", icon: Activity, group: "System" },
