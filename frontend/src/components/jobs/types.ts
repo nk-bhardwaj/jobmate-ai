@@ -9,6 +9,24 @@ export interface JobMatch {
   matched_at: string | null;
 }
 
+export interface JobDetail {
+  id: string;
+  provider: string;
+  external_id: string | null;
+  title: string;
+  company: string | null;
+  location: string | null;
+  description: string | null;
+  employment_type: string;
+  salary_min: number | null;
+  salary_max: number | null;
+  currency: string | null;
+  salary_period: string | null;
+  application_url: string;
+  posted_at: string | null;
+  match: JobMatch;
+}
+
 export interface RecommendedJob {
   id: string;
   provider: string;

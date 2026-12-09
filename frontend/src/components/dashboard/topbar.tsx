@@ -59,7 +59,7 @@ export function Topbar({
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="truncate font-semibold text-slate-900">
+                  <span aria-current="page" className="max-w-[160px] truncate font-semibold text-slate-900 sm:max-w-[280px]">
                     {crumb.label}
                   </span>
                 )}

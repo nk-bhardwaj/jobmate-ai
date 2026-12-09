@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import {
   Building2,
-  ChevronDown,
   ExternalLink,
   MapPin,
   Sparkles,
@@ -24,34 +23,6 @@ function initial(value: string | null, fallback: string): string {
   return (value || fallback || "J").trim()[0]?.toUpperCase() ?? "J";
 }
 
-function formatSalary(job: RecommendedJob): string | null {
-  if (job.salary_min == null && job.salary_max == null) return null;
-  const currency = job.currency ? `${job.currency} ` : "";
-  const fmt = (n: number) => `${currency}${Math.round(n).toLocaleString()}`;
-  const range =
-    job.salary_min != null && job.salary_max != null
-      ? `${fmt(job.salary_min)} – ${fmt(job.salary_max)}`
-      : fmt((job.salary_min ?? job.salary_max) as number);
-  return `${range}${job.salary_period ? ` / ${job.salary_period}` : ""}`;
-}
-
-function SkillChips({ skills, tone }: { skills: string[]; tone: "match" | "missing" }) {
-  if (skills.length === 0) return null;
-  const className =
-    tone === "match"
-      ? "border-teal-200 bg-teal-50 text-teal-800"
-      : "border-amber-200 bg-amber-50 text-amber-800";
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {skills.map((skill) => (
-        <span key={skill} className={`rounded-full border px-2.5 py-0.5 text-xs ${className}`}>
-          {skill}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 export function RecommendedJobsList({
   jobs,
   total,
@@ -59,8 +30,6 @@ export function RecommendedJobsList({
   jobs: RecommendedJob[];
   total: number;
 }) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
   if (jobs.length === 0) {
     return (
       <section className="card-elevated flex flex-col items-center px-6 py-12 text-center">
@@ -94,19 +63,15 @@ export function RecommendedJobsList({
 
       <ul className="divide-y divide-slate-100">
         {jobs.map((job) => {
-          const expanded = expandedId === job.id;
           const score = Math.max(0, Math.min(100, Math.round(job.match.relevance_score)));
           const tier = scoreTier(score);
-          const salary = formatSalary(job);
 
           return (
-            <li key={job.id} className={expanded ? "bg-slate-50/40" : undefined}>
+            <li key={job.id}>
               <div className="flex items-center gap-2 py-4 pr-4 pl-5 sm:pr-6 sm:pl-6">
-              <button
-                type="button"
-                onClick={() => setExpandedId(expanded ? null : job.id)}
-                aria-expanded={expanded}
-                className="flex min-w-0 flex-1 items-center gap-3.5 text-left"
+              <Link
+                href={`/jobs/${job.id}`}
+                className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition-colors hover:opacity-90"
               >
                 <span
                   aria-hidden="true"
@@ -130,7 +95,7 @@ export function RecommendedJobsList({
                         {job.location}
                       </span>
                     )}
-                    {!job.company && !job.location && <span>—</span>}
+                    {!job.company && !job.location && <span>\u2014</span>}
                   </div>
                 </div>
 
@@ -142,14 +107,7 @@ export function RecommendedJobsList({
                 <span className="shrink-0 font-mono text-sm font-semibold text-slate-900">
                   {score}%
                 </span>
-                <ChevronDown
-                  size={16}
-                  className={`shrink-0 text-slate-400 transition-transform duration-200 ${
-                    expanded ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
+              </Link>
 
                 <a
                   href={job.application_url}
@@ -161,48 +119,6 @@ export function RecommendedJobsList({
                   <ExternalLink size={13} aria-hidden="true" />
                 </a>
               </div>
-
-              {expanded && (
-                <div className="flex flex-col gap-4 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-6">
-                  {job.match.explanation && (
-                    <p className="text-sm leading-relaxed text-slate-600">{job.match.explanation}</p>
-                  )}
-
-                  {job.match.experience_assessment && (
-                    <p className="text-sm leading-relaxed text-slate-600">
-                      {job.match.experience_assessment}
-                    </p>
-                  )}
-
-                  {job.match.matching_skills.length > 0 && (
-                    <div>
-                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                        Matching skills
-                      </p>
-                      <div className="mt-2">
-                        <SkillChips skills={job.match.matching_skills} tone="match" />
-                      </div>
-                    </div>
-                  )}
-
-                  {job.match.missing_skills.length > 0 && (
-                    <div>
-                      <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                        Missing skills
-                      </p>
-                      <div className="mt-2">
-                        <SkillChips skills={job.match.missing_skills} tone="missing" />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                    {salary && <span className="font-mono">{salary}</span>}
-                    <span className="capitalize">{job.employment_type.replace(/_/g, " ")}</span>
-                    {job.provider && <span className="text-slate-400">via {job.provider}</span>}
-                  </div>
-                </div>
-              )}
             </li>
           );
         })}

@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useAuth } from "../../lib/auth/context";
+import { apiRequest } from "../../lib/api/client";
 import { NAV_ITEMS, SidebarContent } from "../../components/dashboard/sidebar";
 import { Topbar } from "../../components/dashboard/topbar";
 import { BrandMark } from "../../components/ui/brand-mark";
@@ -32,12 +33,36 @@ export default function DashboardLayout({
   }, [drawerOpen]);
 
   const segments = pathname.split("/").filter(Boolean);
+  // On /jobs/[id], show the job title instead of the raw UUID in the breadcrumb.
+  const jobId = segments[0] === "jobs" && segments.length === 2 ? segments[1] : null;
+  const [jobTitle, setJobTitle] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let cancelled = false;
+    setJobTitle(null);
+    apiRequest<{ title: string }>(`/api/v1/jobs/${jobId}`, { method: "GET" })
+      .then((job) => {
+        if (!cancelled) setJobTitle(job.title);
+      })
+      .catch(() => {
+        // fall back to "Job details"
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [jobId]);
+
   const breadcrumbs = [
     { label: "Workspace", href: segments.length > 1 ? "/overview" : undefined },
     ...segments.map((segment, index) => {
       const href = "/" + segments.slice(0, index + 1).join("/");
+      const label =
+        jobId && index === segments.length - 1
+          ? (jobTitle ?? "Job details")
+          : (NAV_ITEMS.find((item) => item.href === href)?.label ?? segment);
       return {
-        label: NAV_ITEMS.find((item) => item.href === href)?.label ?? segment,
+        label,
         href: index === segments.length - 1 ? undefined : href,
       };
     }),
