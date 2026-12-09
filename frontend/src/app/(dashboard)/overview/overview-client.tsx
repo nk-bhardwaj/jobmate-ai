@@ -20,7 +20,6 @@ import {
 import { StatsSection, type UserStats } from "../../../components/overview/stats-section";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { HowItWorks } from "../../../components/overview/how-it-works";
-import { WorkspaceLinks } from "../../../components/overview/workspace-links";
 
 export default function OverviewPage() {
   const { user, isLoading } = useAuth();
@@ -155,8 +154,6 @@ export default function OverviewPage() {
       />
 
       {resumes !== null && !resumesError && !hasResumes && <HowItWorks />}
-
-      <WorkspaceLinks />
 
       {preview && <ResumeViewer name={preview.name} url={preview.url} onClose={closePreview} />}
     </div>
