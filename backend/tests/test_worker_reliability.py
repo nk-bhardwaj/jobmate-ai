@@ -17,6 +17,7 @@ from app.workers.tasks.resumes import _recovery_result, enqueue_resume_parse
 
 # ---- Fake Redis for tests ----
 
+
 class FakeRedis:
     """Minimal fake redis client for test purposes."""
 
@@ -53,11 +54,15 @@ class FakeRedis:
 
 # ---- DB pool lifecycle tests ----
 
+
 def test_get_db_connection_raises_when_pool_not_initialized():
     original_pool = db_pool._pool
     db_pool._pool = None
     try:
-        with pytest.raises(RuntimeError, match="Database pool not initialized"), get_db_connection():
+        with (
+            pytest.raises(RuntimeError, match="Database pool not initialized"),
+            get_db_connection(),
+        ):
             pass
     finally:
         db_pool._pool = original_pool
@@ -149,6 +154,7 @@ def test_release_lock_only_removes_own_token():
 
 # ---- Lock key format tests ----
 
+
 def test_enqueue_lock_key_format_resumes():
     from app.workers.tasks.resumes import _enqueue_lock_key
 
@@ -160,9 +166,7 @@ def test_enqueue_lock_key_format_discovery():
     from app.workers.tasks.discovery import _enqueue_lock_key
 
     key = _enqueue_lock_key("run-123")
-    assert (
-        key == "jobmate:enqueue:app.workers.tasks.discovery.run_job_discovery:run-123"
-    )
+    assert key == "jobmate:enqueue:app.workers.tasks.discovery.run_job_discovery:run-123"
 
 
 def test_recovery_lock_key_format():
@@ -295,12 +299,11 @@ def test_recovery_result_runs_when_lock_free(monkeypatch):
     fake = FakeRedis()
     monkeypatch.setattr("app.workers.tasks.resumes.redis.Redis.from_url", lambda url: fake)
 
-    with patch.object(resume_service, "recover_incomplete_jobs", return_value=["resume-1"]), patch(
-        "app.workers.tasks.resumes.enqueue_resume_parse", return_value=True
-    ), patch(
-        "app.workers.tasks.discovery.recover_pending_discovery_runs", return_value=[]
-    ), patch(
-        "app.workers.tasks.discovery.enqueue_job_discovery", return_value=True
+    with (
+        patch.object(resume_service, "recover_incomplete_jobs", return_value=["resume-1"]),
+        patch("app.workers.tasks.resumes.enqueue_resume_parse", return_value=True),
+        patch("app.workers.tasks.discovery.recover_pending_discovery_runs", return_value=[]),
+        patch("app.workers.tasks.discovery.enqueue_job_discovery", return_value=True),
     ):
         result = _recovery_result()
 

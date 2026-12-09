@@ -116,9 +116,7 @@ def _recovery_result() -> dict[str, int]:
         return _run_recovery()
 
     redis_client = redis.Redis.from_url(settings.redis_url)
-    acquired, token = acquire_lock(
-        redis_client, _RECOVERY_LOCK_KEY, RECOVERY_LOCK_TTL_SECONDS
-    )
+    acquired, token = acquire_lock(redis_client, _RECOVERY_LOCK_KEY, RECOVERY_LOCK_TTL_SECONDS)
     if acquired is None:
         # Redis error: run without the lock (best effort).
         return _run_recovery()
@@ -176,8 +174,7 @@ def enqueue_resume_parse(resume_id: str) -> bool:
             return True
         except Exception:
             logger.exception(
-                "Failed to enqueue resume parsing for %s. The resume remains "
-                "PENDING for recovery.",
+                "Failed to enqueue resume parsing for %s. The resume remains PENDING for recovery.",
                 resume_id,
             )
             return False
@@ -192,8 +189,7 @@ def enqueue_resume_parse(resume_id: str) -> bool:
             return True
         except Exception:
             logger.exception(
-                "Failed to enqueue resume parsing for %s. The resume remains "
-                "PENDING for recovery.",
+                "Failed to enqueue resume parsing for %s. The resume remains PENDING for recovery.",
                 resume_id,
             )
             return False
@@ -206,8 +202,7 @@ def enqueue_resume_parse(resume_id: str) -> bool:
         parse_resume_task.delay(resume_id)
     except Exception:
         logger.exception(
-            "Failed to enqueue resume parsing for %s. The resume remains "
-            "PENDING for recovery.",
+            "Failed to enqueue resume parsing for %s. The resume remains PENDING for recovery.",
             resume_id,
         )
         release_lock(redis_client, key, token)
