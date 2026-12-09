@@ -64,7 +64,7 @@ export default function DashboardLayout({
   return (
     <div className="flex flex-1 bg-background">
       {/* Desktop persistent navigation rail */}
-      <aside className="hidden w-[252px] shrink-0 border-r border-slate-200/80 bg-white md:sticky md:top-0 md:block md:h-screen">
+      <aside className="hidden w-[252px] shrink-0 border-r border-slate-200 bg-slate-50 md:sticky md:top-0 md:block md:h-screen">
         <SidebarContent pathname={pathname} />
       </aside>
 

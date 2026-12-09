@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { apiRequest } from "../../../lib/api/client";
-import { downloadBlobUrl, fetchResumeBlobUrl } from "../../../lib/resumes/file";
+import {
+  RESUME_ACCEPT,
+  downloadBlobUrl,
+  fetchResumeBlobUrl,
+  uploadResumeFile,
+  validateResumeFile,
+} from "../../../lib/resumes/file";
 import { useAuth } from "../../../lib/auth/context";
 import { OverviewHeader } from "../../../components/overview/overview-header";
 import { ResumeSection, type ResumeSummary } from "../../../components/overview/resume-section";
@@ -24,6 +31,9 @@ export default function OverviewPage() {
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [viewError, setViewError] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +82,26 @@ export default function OverviewPage() {
     }
   }
 
+  async function handleUploadFile(file: File | undefined) {
+    if (!file) return;
+    const problem = validateResumeFile(file);
+    if (problem) {
+      setUploadError(problem);
+      return;
+    }
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const created = await uploadResumeFile(file);
+      setResumes((prev) => (prev ? [created, ...prev] : [created]));
+      setResumesError(false);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   function closePreview() {
     setPreview((prev) => {
       if (prev) URL.revokeObjectURL(prev.url);
@@ -84,7 +114,31 @@ export default function OverviewPage() {
 
   return (
     <div className="flex w-full flex-col gap-6 md:gap-10">
-      <OverviewHeader name={isLoading ? undefined : user?.name} showUpload={hasResumes} />
+      <OverviewHeader
+        name={isLoading ? undefined : user?.name}
+        showUpload={hasResumes}
+        uploading={uploading}
+        onUploadClick={() => uploadInputRef.current?.click()}
+      />
+      <input
+        ref={uploadInputRef}
+        type="file"
+        accept={RESUME_ACCEPT}
+        className="sr-only"
+        onChange={(e) => {
+          void handleUploadFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      {uploadError && (
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+        >
+          <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+          {uploadError}
+        </p>
+      )}
 
       {stats && <StatsSection stats={stats} />}
 
@@ -100,6 +154,8 @@ export default function OverviewPage() {
               openingId={openingId}
               viewError={viewError}
               onView={openResume}
+              onUploadClick={() => uploadInputRef.current?.click()}
+              uploading={uploading}
             />
           </div>
         </div>
@@ -110,6 +166,8 @@ export default function OverviewPage() {
           openingId={openingId}
           viewError={viewError}
           onView={openResume}
+          onUploadClick={() => uploadInputRef.current?.click()}
+          uploading={uploading}
         />
       )}
 

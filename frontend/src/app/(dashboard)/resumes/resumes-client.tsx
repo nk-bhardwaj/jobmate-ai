@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Upload } from "lucide-react";
 import { apiRequest } from "../../../lib/api/client";
-import { getAccessToken } from "../../../lib/auth/token";
-import { downloadBlobUrl, fetchResumeBlobUrl } from "../../../lib/resumes/file";
+import { downloadBlobUrl, fetchResumeBlobUrl, uploadResumeFile } from "../../../lib/resumes/file";
 import type { ResumeSummary } from "../../../components/resumes/resume-meta";
 import { ResumeList } from "../../../components/resumes/resume-list";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
@@ -47,33 +46,13 @@ export default function ResumesClient() {
   }, [hasActive, load]);
 
   async function uploadResume(file: File, description?: string): Promise<string | null> {
-    const form = new FormData();
-    form.append("file", file);
-    if (description) form.append("description", description);
-
-    const token = getAccessToken();
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/v1/resumes`, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body: form,
-      });
-      if (!response.ok) {
-        let message = "Upload failed. Please try again.";
-        try {
-          const data = await response.json();
-          if (data && typeof data.detail === "string") message = data.detail;
-        } catch {
-          // non-JSON error body — keep the default message
-        }
-        return message;
-      }
-      const created = (await response.json()) as ResumeSummary;
+      const created = await uploadResumeFile(file, description);
       setResumes((prev) => (prev ? [created, ...prev] : [created]));
       setUploadOpen(false);
       return null;
-    } catch {
-      return "Upload failed. Check your connection and try again.";
+    } catch (error) {
+      return error instanceof Error ? error.message : "Upload failed. Please try again.";
     }
   }
 

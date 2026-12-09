@@ -21,6 +21,8 @@ export function ResumeSection({
   openingId,
   viewError,
   onView,
+  onUploadClick,
+  uploading,
   showEmptyState = true,
   showManageLink = true,
 }: {
@@ -29,6 +31,8 @@ export function ResumeSection({
   openingId: string | null;
   viewError: string | null;
   onView: (resume: ResumeSummary) => void;
+  onUploadClick?: () => void;
+  uploading?: boolean;
   showEmptyState?: boolean;
   showManageLink?: boolean;
 }) {
@@ -78,13 +82,29 @@ export function ResumeSection({
               job discovery. Once it&apos;s processed, Northline continuously evaluates new
               openings against your profile.
             </p>
-            <Link
-              href="/resumes"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-teal-700 min-h-11 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800"
-            >
-              Upload a resume
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+            {onUploadClick ? (
+              <button
+                type="button"
+                onClick={onUploadClick}
+                disabled={uploading}
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {uploading ? (
+                  <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <ArrowRight size={15} aria-hidden="true" />
+                )}
+                {uploading ? "Uploading…" : "Upload a resume"}
+              </button>
+            ) : (
+              <Link
+                href="/resumes"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-teal-700 min-h-11 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800"
+              >
+                Upload a resume
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           <div className="flex flex-col justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-5 md:col-span-5">

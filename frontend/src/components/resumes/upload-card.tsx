@@ -2,19 +2,7 @@
 
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { AlertCircle, FileText, Loader2, UploadCloud, X } from "lucide-react";
-
-const MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPT = ".pdf,.docx";
-
-function validateFile(file: File): string | null {
-  const name = file.name.toLowerCase();
-  if (!name.endsWith(".pdf") && !name.endsWith(".docx")) {
-    return "Only PDF or DOCX files are supported.";
-  }
-  if (file.size === 0) return "That file is empty.";
-  if (file.size > MAX_BYTES) return "File is too large. Maximum size is 10 MB.";
-  return null;
-}
+import { RESUME_ACCEPT, validateResumeFile } from "../../lib/resumes/file";
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -41,7 +29,7 @@ export function UploadCard({
       setFile(null);
       return;
     }
-    const problem = validateFile(next);
+    const problem = validateResumeFile(next);
     if (problem) {
       setFile(null);
       setError(problem);
@@ -108,7 +96,7 @@ export function UploadCard({
             <input
               ref={inputRef}
               type="file"
-              accept={ACCEPT}
+              accept={RESUME_ACCEPT}
               tabIndex={-1}
               className="sr-only"
               onChange={(e) => select(e.target.files?.[0] ?? null)}

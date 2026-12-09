@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, Sparkles } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { BrandMark } from "../../components/ui/brand-mark";
 import { siteConfig } from "../../config/site";
 
@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="auth-ambient flex flex-1 flex-col">
       {/* Subtle top navigation bar */}
-      <header className="border-b border-slate-200/70 bg-white/70 px-6 py-3.5 backdrop-blur-md lg:px-12">
+      <header className="border-b border-slate-200 bg-white px-6 py-3.5 lg:px-12">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2.5">
             <BrandMark className="h-7 w-7" />
@@ -18,9 +18,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               v{siteConfig.version}
             </span>
           </div>
-          <span className="hidden items-center rounded-full border border-teal-200/80 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-800 sm:inline-flex">
-            Career Intelligence Platform
-          </span>
         </div>
       </header>
 
@@ -28,10 +25,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Product showcase column */}
           <section className="hidden lg:col-span-6 lg:block">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-3 py-1 text-xs font-medium text-teal-800">
-              <Sparkles size={13} className="text-teal-600" aria-hidden="true" />
-              Evidence-based career discovery
-            </div>
 
             <h1 className="mt-5 text-4xl leading-[1.15] font-semibold tracking-[-0.03em] text-slate-950 xl:text-[42px]">
               Turn your resume into continuous career intelligence.
