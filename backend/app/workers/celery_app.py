@@ -9,12 +9,13 @@ and stores short-lived task results.
 from __future__ import annotations
 
 from celery import Celery
+from celery.signals import worker_init, worker_shutdown
 
 from app.core.config import settings
 
 CELERY_APP_NAME = "jobmate"
 RESUME_PARSING_RECOVERY_TASK = "app.workers.tasks.resumes.recover_resume_parsing_jobs"
-RESUME_PARSING_RECOVERY_INTERVAL_SECONDS = 30.0
+RESUME_PARSING_RECOVERY_INTERVAL_SECONDS = 60.0
 
 TASK_MODULES = ["app.workers.tasks.resumes", "app.workers.tasks.discovery"]
 
@@ -73,6 +74,24 @@ def create_celery_app(redis_url: str | None = None) -> Celery:
 
 
 celery_app = create_celery_app()
+
+
+# Initialize / close the database connection pool when the worker process
+# starts and stops. These signals fire in the worker process that executes
+# tasks, ensuring the pool is ready before any task runs.
+@worker_init.connect
+def _worker_init(**kwargs):
+    from app.core.database import db_pool
+
+    db_pool.startup()
+
+
+@worker_shutdown.connect
+def _worker_shutdown(**kwargs):
+    from app.core.database import db_pool
+
+    db_pool.shutdown()
+
 
 # Standard alias so `celery -A app.workers.celery_app worker` and
 # `celery -A app.workers.celery_app beat` can discover the application.

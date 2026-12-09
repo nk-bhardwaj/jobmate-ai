@@ -90,15 +90,14 @@ db_pool = DatabasePool()
 def get_db_connection() -> Iterator[psycopg.Connection]:
     """Context manager yielding a connection from the pool.
 
-    Falls back to a standalone connection if the pool is not initialized,
-    which keeps callers safe during testing or when startup hasn't run.
+    Raises ``RuntimeError`` if the pool has not been started through a Celery
+    worker lifecycle signal (``worker_init`` / ``worker_shutdown``); otherwise
+    yields connections from ``db_pool.pool.connection()``.
     """
     if db_pool._pool is None:
-        conn = psycopg.connect(_build_database_url())
-        try:
-            yield conn
-        finally:
-            conn.close()
-    else:
-        with db_pool.pool.connection() as conn:
-            yield conn
+        raise RuntimeError(
+            "Database pool not initialized. Call db_pool.startup() (triggered by "
+            "the 'worker_init' Celery signal) before starting workers."
+        )
+    with db_pool.pool.connection() as conn:
+        yield conn
