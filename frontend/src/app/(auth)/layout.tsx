@@ -11,10 +11,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-2.5">
             <BrandMark className="h-7 w-7" />
-            <span className="text-[17px] font-semibold tracking-tight text-slate-900">
+            <span className="text-[17px] font-semibold tracking-tight text-black">
               {siteConfig.name}
             </span>
-            <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+            <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
               v{siteConfig.version}
             </span>
           </div>
@@ -26,11 +26,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           {/* Product showcase column */}
           <section className="hidden lg:col-span-6 lg:block">
 
-            <h1 className="mt-5 text-4xl leading-[1.15] font-semibold tracking-[-0.03em] text-slate-950 xl:text-[42px]">
+            <h1 className="mt-5 text-4xl leading-[1.15] font-semibold tracking-[-0.03em] text-black xl:text-[42px]">
               Turn your resume into continuous career intelligence.
             </h1>
 
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-600">
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-700">
               Northline parses your experience into a structured dossier, continuously scans
               verified sources, and ranks every opening by real skill alignment.
             </p>
@@ -43,10 +43,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     N
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-black">
                       Senior Product Engineer
                     </p>
-                    <p className="text-xs text-slate-500">Verified Discovery · San Francisco</p>
+                    <p className="text-xs text-slate-600">Verified Discovery · San Francisco</p>
                   </div>
                 </div>
 
@@ -61,14 +61,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 {["TypeScript", "Distributed Systems", "Architecture", "React"].map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                    className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3.5 text-xs text-slate-600">
+              <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3.5 text-xs text-slate-700">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="shrink-0 text-teal-600" aria-hidden="true" />
                   <span>Structured dossier parsed</span>

@@ -1,9 +1,7 @@
-"use client";
+import JobDetailPageClient from "./job-detail-page-client";
 
-import { useParams } from "next/navigation";
-import { JobDetailClient } from "../../../../components/jobs/job-detail";
+export const instant = false;
 
 export default function JobDetailPage() {
-  const { jobId } = useParams<{ jobId: string }>();
-  return <JobDetailClient jobId={jobId} />;
+  return <JobDetailPageClient />;
 }

@@ -35,7 +35,7 @@ export function Topbar({
           type="button"
           onClick={onOpenNav}
           aria-label="Open navigation"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-black md:hidden"
         >
           <Menu size={18} aria-hidden="true" />
         </button>
@@ -54,12 +54,12 @@ export function Topbar({
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="inline-flex min-h-11 items-center truncate font-medium text-slate-500 transition-colors duration-150 hover:text-slate-900"
+                    className="inline-flex min-h-11 items-center truncate font-medium text-slate-600 transition-colors duration-150 hover:text-black"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="max-w-[160px] truncate font-semibold text-slate-900 sm:max-w-[280px]">
+                  <span aria-current="page" className="max-w-[160px] truncate font-semibold text-black sm:max-w-[280px]">
                     {crumb.label}
                   </span>
                 )}
@@ -77,7 +77,7 @@ export function Topbar({
           >
             {getInitials(userName)}
           </span>
-          <span className="hidden max-w-[150px] truncate text-xs font-semibold text-slate-700 sm:inline">
+          <span className="hidden max-w-[150px] truncate text-xs font-semibold text-slate-800 sm:inline">
             {userName ?? "…"}
           </span>
         </div>
@@ -85,7 +85,7 @@ export function Topbar({
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-black"
         >
           <LogOut size={13} aria-hidden="true" />
           <span className="hidden sm:inline">Sign out</span>

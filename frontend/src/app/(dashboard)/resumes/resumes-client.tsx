@@ -34,6 +34,7 @@ export default function ResumesClient() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async: state updates after the request resolves
     load();
   }, [load]);
 
@@ -103,10 +104,10 @@ export default function ResumesClient() {
     <div className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">
             My Resumes
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-slate-600">
             Upload resumes and expand any row to see what Northline extracted.
           </p>
         </div>

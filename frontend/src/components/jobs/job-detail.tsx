@@ -29,32 +29,32 @@ function ScoreRing({ score, strokeClass }: { score: number; strokeClass: string 
           className={strokeClass}
         />
       </svg>
-      <span className="absolute font-mono text-[12px] font-semibold text-slate-900">
+      <span className="absolute font-mono text-[12px] font-semibold text-black">
         {score}%
       </span>
     </div>
   );
 }
 
-function scoreTier(score: number): { label: string; strokeClass: string; badgeClass: string } {
+function scoreTier(score: number): { label: string; strokeClass: string; textClass: string } {
   if (score >= 80) {
     return {
       label: "Strong fit",
       strokeClass: "text-teal-600",
-      badgeClass: "bg-teal-50 text-teal-800 border-teal-200/80",
+      textClass: "text-teal-700",
     };
   }
   if (score >= 60) {
     return {
       label: "Good fit",
-      strokeClass: "text-slate-500",
-      badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+      strokeClass: "text-slate-600",
+      textClass: "text-slate-700",
     };
   }
   return {
     label: "Fair fit",
     strokeClass: "text-slate-400",
-    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+    textClass: "text-slate-600",
   };
 }
 
@@ -123,7 +123,7 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
         <div className="flex items-center gap-3">
           <Link
             href="/jobs"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-black"
             aria-label="Back to jobs"
           >
             <ArrowLeft size={18} aria-hidden="true" />
@@ -147,7 +147,7 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
         <div className="flex items-center gap-3">
           <Link
             href="/jobs"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-black"
             aria-label="Back to jobs"
           >
             <ArrowLeft size={18} aria-hidden="true" />
@@ -180,13 +180,13 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
       <div className="flex items-center gap-3">
         <Link
           href="/jobs"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-black"
           aria-label="Back to jobs"
         >
           <ArrowLeft size={18} aria-hidden="true" />
         </Link>
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-500">Job details</p>
+          <p className="text-xs font-medium text-slate-600">Job details</p>
         </div>
       </div>
 
@@ -194,10 +194,10 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
         <div className="border-b border-slate-100 bg-slate-50/80 px-6 py-5 sm:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">
+              <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">
                 {job.title}
               </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
                 {job.company && (
                   <span className="inline-flex items-center gap-1 truncate">
                     <Building2 size={14} className="text-slate-400" aria-hidden="true" />
@@ -217,9 +217,7 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
             <div className="flex shrink-0 items-center gap-4">
               <ScoreRing score={score} strokeClass={tier.strokeClass} />
               <div className="hidden text-right sm:block">
-                <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${tier.badgeClass}`}>
-                  {tier.label}
-                </span>
+                <span className={`text-xs font-medium ${tier.textClass}`}>{tier.label}</span>
               </div>
               <a
                 href={job.application_url}
@@ -237,60 +235,60 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
         <div className="p-6 sm:p-8 space-y-6">
           {/* Job metadata */}
           <section aria-labelledby="metadata-heading" className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-            <h2 id="metadata-heading" className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            <h2 id="metadata-heading" className="text-sm font-semibold tracking-tight text-black">
               Job details
             </h2>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {salary && (
                 <div>
-                  <dt className="text-xs font-medium text-slate-500">Salary</dt>
-                  <dd className="mt-0.5 font-mono text-sm font-semibold text-slate-900">{salary}</dd>
+                  <dt className="text-xs font-medium text-slate-600">Salary</dt>
+                  <dd className="mt-0.5 font-mono text-sm font-semibold text-black">{salary}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-xs font-medium text-slate-500">Employment type</dt>
-                <dd className="mt-0.5 capitalize text-sm text-slate-900">{job.employment_type.replace(/_/g, " ")}</dd>
+                <dt className="text-xs font-medium text-slate-600">Employment type</dt>
+                <dd className="mt-0.5 capitalize text-sm text-black">{job.employment_type.replace(/_/g, " ")}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Posted</dt>
-                <dd className="mt-0.5 font-mono text-sm text-slate-900">{formatDate(job.posted_at) ?? "\u2014"}</dd>
+                <dt className="text-xs font-medium text-slate-600">Posted</dt>
+                <dd className="mt-0.5 font-mono text-sm text-black">{formatDate(job.posted_at) ?? "\u2014"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Source</dt>
-                <dd className="mt-0.5 text-sm text-slate-900 capitalize">{job.provider}</dd>
+                <dt className="text-xs font-medium text-slate-600">Source</dt>
+                <dd className="mt-0.5 text-sm text-black capitalize">{job.provider}</dd>
               </div>
             </dl>
           </section>
 
           {/* Skills */}
           <section aria-labelledby="skills-heading" className="divide-y divide-slate-100">
-            <h2 id="skills-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
+            <h2 id="skills-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
               Skill alignment
             </h2>
 
             <div className="mt-4 grid gap-6 sm:grid-cols-2">
               <div>
-                <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                <p className="text-xs font-medium text-slate-600">
                   Matching skills
                 </p>
                 <div className="mt-2">
                   {job.match.matching_skills.length > 0 ? (
                     <SkillChips skills={job.match.matching_skills} tone="match" />
                   ) : (
-                    <p className="mt-1 text-sm text-slate-500">No matching skills identified</p>
+                    <p className="mt-1 text-sm text-slate-600">No matching skills identified</p>
                   )}
                 </div>
               </div>
 
               <div>
-                <p className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                <p className="text-xs font-medium text-slate-600">
                   Missing skills
                 </p>
                 <div className="mt-2">
                   {job.match.missing_skills.length > 0 ? (
                     <SkillChips skills={job.match.missing_skills} tone="missing" />
                   ) : (
-                    <p className="mt-1 text-sm text-slate-500">No missing skills identified</p>
+                    <p className="mt-1 text-sm text-slate-600">No missing skills identified</p>
                   )}
                 </div>
               </div>
@@ -300,7 +298,7 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
           {/* Job description */}
           {job.description && (
             <section aria-labelledby="description-heading">
-              <h2 id="description-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
+              <h2 id="description-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
                 Description
               </h2>
               <div className="mt-3">
@@ -317,23 +315,23 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
             >
               <h2
                 id="match-heading"
-                className="text-xs font-semibold tracking-wider text-teal-800 uppercase"
+                className="text-sm font-semibold tracking-tight text-black"
               >
                 Match analysis
               </h2>
               <div className="mt-3 flex flex-col gap-4">
                 {job.match.explanation && (
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">Why this matches</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    <h3 className="text-sm font-semibold text-black">Why this matches</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700">
                       {job.match.explanation}
                     </p>
                   </div>
                 )}
                 {job.match.experience_assessment && (
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">Experience assessment</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    <h3 className="text-sm font-semibold text-black">Experience assessment</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700">
                       {job.match.experience_assessment}
                     </p>
                   </div>

@@ -14,10 +14,10 @@ export function OverviewHeader({
   return (
     <header className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
       <div>
-        <h1 className="mt-2.5 text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">
           Welcome back{name ? `, ${name}` : ""}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-500">
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
           Northline continuously parses your resume dossier and evaluates verified opportunities
           matched to your actual experience.
         </p>

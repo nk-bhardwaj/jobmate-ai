@@ -103,7 +103,7 @@ export function JobDescription({ text }: { text: string }) {
           return (
             <h3
               key={index}
-              className="mt-4 text-sm font-semibold tracking-tight text-slate-900 first:mt-0"
+              className="mt-4 text-sm font-semibold tracking-tight text-black first:mt-0"
             >
               {block.text}
             </h3>
@@ -111,7 +111,7 @@ export function JobDescription({ text }: { text: string }) {
         }
         if (block.type === "list") {
           return (
-            <ul key={index} className="mt-1 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-slate-600">
+            <ul key={index} className="mt-1 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-slate-700">
               {block.items.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
@@ -120,13 +120,13 @@ export function JobDescription({ text }: { text: string }) {
         }
         if (block.type === "meta") {
           return (
-            <p key={index} className="text-sm leading-relaxed text-slate-600">
-              <span className="font-semibold text-slate-900">{block.label}:</span> {block.value}
+            <p key={index} className="text-sm leading-relaxed text-slate-700">
+              <span className="font-semibold text-black">{block.label}:</span> {block.value}
             </p>
           );
         }
         return (
-          <p key={index} className="text-sm leading-relaxed text-slate-600">
+          <p key={index} className="text-sm leading-relaxed text-slate-700">
             {block.text}
           </p>
         );

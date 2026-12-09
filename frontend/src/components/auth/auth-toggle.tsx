@@ -23,8 +23,8 @@ export function AuthToggle({
             aria-pressed={active}
             className={`min-h-11 rounded-lg px-3 py-2.5 text-xs font-semibold transition-all duration-150 ${
               active
-                ? "bg-white text-slate-900"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-white text-black"
+                : "text-slate-600 hover:text-black"
             }`}
           >
             {m === "login" ? "Sign in" : "Create account"}

@@ -43,7 +43,7 @@ export function AuthForm({
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
         {mode === "signup" && (
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-700">Full name</span>
+            <span className="text-xs font-medium text-slate-800">Full name</span>
             <input
               type="text"
               name="name"
@@ -56,7 +56,7 @@ export function AuthForm({
         )}
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-slate-700">Email address</span>
+          <span className="text-xs font-medium text-slate-800">Email address</span>
           <input
             type="email"
             name="email"
@@ -69,7 +69,7 @@ export function AuthForm({
 
         <label className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-medium text-slate-700">Password</span>
+            <span className="text-xs font-medium text-slate-800">Password</span>
             {mode === "signup" && (
               <span className="text-[11px] text-slate-400">Minimum 8 characters</span>
             )}
@@ -84,7 +84,7 @@ export function AuthForm({
 
         {mode === "signup" && (
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-700">Confirm password</span>
+            <span className="text-xs font-medium text-slate-800">Confirm password</span>
             <input
               type="password"
               name="confirm"

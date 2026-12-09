@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, Loader2, Radar, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { ApiError, apiRequest } from "../../lib/api/client";
 import type { DiscoveryRun, DiscoveryStats } from "./types";
 
-const RUN_STATUS_STYLES: Record<string, string> = {
-  COMPLETED: "bg-teal-50 text-teal-800 border-teal-200/80",
-  FAILED: "bg-red-50 text-red-800 border-red-200/80",
-  PROCESSING: "bg-amber-50 text-amber-800 border-amber-200/80",
-  PENDING: "bg-slate-100 text-slate-600 border-slate-200",
+const RUN_STATUS_STYLES: Record<string, { textClass: string; dotClass: string }> = {
+  COMPLETED: { textClass: "text-teal-700", dotClass: "bg-teal-500" },
+  FAILED: { textClass: "text-red-700", dotClass: "bg-red-500" },
+  PROCESSING: { textClass: "text-amber-700", dotClass: "bg-amber-500" },
+  PENDING: { textClass: "text-slate-700", dotClass: "bg-slate-400" },
 };
 
 function isActive(status: string | undefined): boolean {
@@ -69,18 +69,13 @@ export function DiscoveryPanel({
   return (
     <section aria-labelledby="discovery-heading" className="card-elevated p-5 md:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-            <Radar size={18} aria-hidden="true" />
-          </span>
-          <div>
-            <h2 id="discovery-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
-              Job discovery
-            </h2>
-            <p className="mt-1 max-w-lg text-sm text-slate-500">
-              Search verified sources and score new roles against your parsed resume.
-            </p>
-          </div>
+        <div>
+          <h2 id="discovery-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
+            Job discovery
+          </h2>
+          <p className="mt-1 max-w-lg text-sm text-slate-600">
+            Search verified sources and score new roles against your parsed resume.
+          </p>
         </div>
 
         <button
@@ -122,13 +117,19 @@ export function DiscoveryPanel({
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${
-                RUN_STATUS_STYLES[run.status] ?? RUN_STATUS_STYLES.PENDING
+              className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                (RUN_STATUS_STYLES[run.status] ?? RUN_STATUS_STYLES.PENDING).textClass
               }`}
             >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  (RUN_STATUS_STYLES[run.status] ?? RUN_STATUS_STYLES.PENDING).dotClass
+                }`}
+                aria-hidden="true"
+              />
               {run.status}
             </span>
-            <span className="font-mono text-xs text-slate-500">
+            <span className="font-mono text-xs text-slate-600">
               {run.jobs_found} jobs found · {run.matches_created} matches
             </span>
           </div>
@@ -137,27 +138,21 @@ export function DiscoveryPanel({
       )}
 
       {stats && (
-        <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-3">
+        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-3">
           <div>
-            <dt className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Jobs discovered
-            </dt>
-            <dd className="mt-1 font-mono text-lg text-slate-900">{stats.jobs_discovered}</dd>
+            <dt className="text-xs text-slate-600">Jobs discovered</dt>
+            <dd className="mt-1 font-mono text-lg text-black">{stats.jobs_discovered}</dd>
           </div>
           <div>
-            <dt className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Runs completed
-            </dt>
-            <dd className="mt-1 font-mono text-lg text-slate-900">
+            <dt className="text-xs text-slate-600">Runs completed</dt>
+            <dd className="mt-1 font-mono text-lg text-black">
               {stats.completed_runs}
               <span className="text-sm text-slate-400"> / {stats.total_runs}</span>
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Last run
-            </dt>
-            <dd className="mt-1 text-sm text-slate-700">
+            <dt className="text-xs text-slate-600">Last run</dt>
+            <dd className="mt-1 text-sm text-slate-800">
               {stats.last_run_at
                 ? new Date(stats.last_run_at).toLocaleDateString(undefined, {
                     month: "short",

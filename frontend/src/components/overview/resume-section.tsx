@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertCircle, ArrowRight, CheckCircle2, Eye, FileText, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Eye, Loader2 } from "lucide-react";
 import {
   FileTypeBadge,
   StatusBadge,
@@ -68,77 +68,63 @@ export function ResumeSection({
   if (resumes.length === 0) {
     if (!showEmptyState) return null;
     return (
-      <section className="card-elevated overflow-hidden">
-        <div className="grid gap-8 p-7 md:grid-cols-12 md:p-8">
-          <div className="md:col-span-7">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-              <FileText size={22} aria-hidden="true" />
-            </div>
-            <h2 className="mt-5 text-xl font-semibold tracking-tight text-slate-950">
-              Upload your first resume
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-500">
-              Uploading a resume kicks off parsing into a structured dossier and launches automatic
-              job discovery. Once it&apos;s processed, Northline continuously evaluates new
-              openings against your profile.
-            </p>
-            {onUploadClick ? (
-              <button
-                type="button"
-                onClick={onUploadClick}
-                disabled={uploading}
-                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {uploading ? (
-                  <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <ArrowRight size={15} aria-hidden="true" />
-                )}
-                {uploading ? "Uploading…" : "Upload a resume"}
-              </button>
-            ) : (
-              <Link
-                href="/resumes"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-teal-700 min-h-11 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800"
-              >
-                Upload a resume
+      <section className="flex flex-col gap-6 border-y border-slate-100 py-6 md:flex-row md:items-start md:justify-between">
+        <div className="max-w-xl">
+          <h2 className="text-lg leading-tight font-semibold tracking-tight text-black">
+            Upload your first resume
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+            Parsing turns your resume into a structured dossier and starts job discovery. Once
+            processed, Northline keeps evaluating new openings against your profile.
+          </p>
+          {onUploadClick ? (
+            <button
+              type="button"
+              onClick={onUploadClick}
+              disabled={uploading}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {uploading ? (
+                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+              ) : (
                 <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
+              )}
+              {uploading ? "Uploading…" : "Upload a resume"}
+            </button>
+          ) : (
+            <Link
+              href="/resumes"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800"
+            >
+              Upload a resume
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
 
-          <div className="flex flex-col justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-5 md:col-span-5">
-            <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
-              What Northline extracts
-            </p>
-            <ul className="mt-4 flex flex-col gap-3">
-              {EXTRACTION_SIGNALS.map((signal) => (
-                <li key={signal} className="flex items-start gap-2.5 text-[13px] text-slate-700">
-                  <CheckCircle2
-                    size={16}
-                    className="mt-0.5 shrink-0 text-teal-600"
-                    aria-hidden="true"
-                  />
-                  <span>{signal}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="md:max-w-xs">
+          <p className="text-xs font-medium text-slate-400">What Northline extracts</p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {EXTRACTION_SIGNALS.map((signal) => (
+              <li key={signal} className="flex items-start gap-2 text-[13px] text-slate-700">
+                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
+                <span>{signal}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="resumes-heading" className="card-elevated overflow-hidden">
-      <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-4">
-        <div className="flex items-center gap-2.5">
-          <h2 id="resumes-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
+    <section aria-labelledby="resumes-heading" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-4">
+        <div className="flex items-baseline gap-2">
+          <h2 id="resumes-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Resumes
           </h2>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-            {resumes.length}
-          </span>
+          <span className="font-mono text-xs text-slate-400">{resumes.length}</span>
         </div>
         {showManageLink && (
           <Link
@@ -151,21 +137,21 @@ export function ResumeSection({
         )}
       </div>
 
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-slate-100 border-y border-slate-100">
         {resumes.map((resume) => {
           const isOpening = openingId === resume.id;
           return (
             <li
               key={resume.id}
-              className="flex items-center justify-between gap-4 px-6 py-4 transition-colors duration-150 hover:bg-slate-50/80"
+              className="flex items-center justify-between gap-4 py-3.5 transition-colors duration-150 hover:bg-slate-50/60"
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <FileTypeBadge fileName={resume.file_name} fileType={resume.file_type} />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">
+                  <p className="truncate text-sm font-semibold text-black">
                     {resume.file_name}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
                     <StatusBadge status={resume.parse_status} />
                     <span className="font-mono text-[11px]">{formatDate(resume.created_at)}</span>
                   </div>
@@ -176,7 +162,7 @@ export function ResumeSection({
                 type="button"
                 onClick={() => onView(resume)}
                 disabled={isOpening}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white min-h-11 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 disabled:opacity-60"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white min-h-11 px-4 py-2.5 text-xs font-semibold text-slate-800 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-black disabled:opacity-60"
               >
                 {isOpening ? (
                   <Loader2 size={13} className="animate-spin" aria-hidden="true" />

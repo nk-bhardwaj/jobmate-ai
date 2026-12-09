@@ -45,12 +45,12 @@ export function SidebarContent({
         <Link
           href="/overview"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 text-slate-950 transition-opacity duration-150 hover:opacity-85"
+          className="flex items-center gap-2.5 text-black transition-opacity duration-150 hover:opacity-85"
         >
           <BrandMark className="h-7 w-7 shrink-0" />
           <span className="text-[17px] font-semibold tracking-tight">{siteConfig.name}</span>
         </Link>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
           v{siteConfig.version}
         </span>
       </div>
@@ -76,7 +76,7 @@ export function SidebarContent({
                         className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13.5px] transition-all duration-150 ${
                           active
                             ? "bg-teal-50 font-semibold text-teal-900"
-                            : "font-medium text-slate-600 hover:bg-slate-100/75 hover:text-slate-950"
+                            : "font-medium text-slate-700 hover:bg-slate-100/75 hover:text-black"
                         }`}
                       >
                         <Icon
@@ -84,7 +84,7 @@ export function SidebarContent({
                           className={`shrink-0 transition-colors duration-150 ${
                             active
                               ? "text-teal-700"
-                              : "text-slate-400 group-hover:text-slate-700"
+                              : "text-slate-400 group-hover:text-slate-800"
                           }`}
                           aria-hidden="true"
                         />
@@ -102,7 +102,7 @@ export function SidebarContent({
       {/* Bottom status widget */}
       <div className="p-3.5">
         <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
             Continuously indexing verified roles against your dossier.
           </p>
         </div>

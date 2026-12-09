@@ -28,13 +28,11 @@ export function ResumeList({
   return (
     <section aria-labelledby="resumes-heading" className="card-elevated overflow-hidden">
       <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-3.5 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <h2 id="resumes-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
+        <div className="flex items-baseline gap-2">
+          <h2 id="resumes-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Resumes
           </h2>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-            {resumes.length}
-          </span>
+          <span className="font-mono text-xs text-slate-400">{resumes.length}</span>
         </div>
         <p className="hidden text-xs text-slate-400 sm:block">
           Select a resume to see what was parsed
@@ -58,10 +56,10 @@ export function ResumeList({
                 >
                   <FileTypeBadge fileName={resume.file_name} fileType={resume.file_type} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-900">
+                    <p className="truncate text-sm font-semibold text-black">
                       {resume.file_name}
                     </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
                       <StatusBadge status={resume.parse_status} />
                       <span className="font-mono text-[11px]">{formatDate(resume.created_at)}</span>
                     </div>
@@ -82,7 +80,7 @@ export function ResumeList({
                     disabled={isOpening}
                     aria-label={`View ${resume.file_name}`}
                     title="View"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-950 disabled:opacity-60"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-black disabled:opacity-60"
                   >
                     {isOpening ? (
                       <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -96,7 +94,7 @@ export function ResumeList({
                     disabled={isDownloading}
                     aria-label={`Download ${resume.file_name}`}
                     title="Download"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-950 disabled:opacity-60"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-black disabled:opacity-60"
                   >
                     {isDownloading ? (
                       <Loader2 size={14} className="animate-spin" aria-hidden="true" />

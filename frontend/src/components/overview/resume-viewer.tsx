@@ -37,8 +37,8 @@ export function ResumeViewer({
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
               <FileText size={15} aria-hidden="true" />
             </span>
-            <p className="truncate text-sm font-semibold text-slate-900">{name}</p>
-            <span className="hidden rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-500 uppercase sm:inline">
+            <p className="truncate text-sm font-semibold text-black">{name}</p>
+            <span className="hidden rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 uppercase sm:inline">
               PDF Preview
             </span>
           </div>
@@ -47,7 +47,7 @@ export function ResumeViewer({
             <a
               href={url}
               download={name}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-950"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-50 hover:text-black"
             >
               <Download size={13} aria-hidden="true" />
               Download
@@ -56,7 +56,7 @@ export function ResumeViewer({
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-950"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-50 hover:text-black"
             >
               <ExternalLink size={13} aria-hidden="true" />
               New tab
@@ -65,7 +65,7 @@ export function ResumeViewer({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors duration-150 hover:bg-slate-50 hover:text-black"
             >
               <X size={16} aria-hidden="true" />
             </button>

@@ -9,48 +9,10 @@ export interface RecommendedJob {
   match: { relevance_score: number };
 }
 
-const AVATAR_TONES = [
-  "bg-teal-50 text-teal-700 border-teal-200/70",
-  "bg-slate-50 text-slate-600 border-slate-200/70",
-];
-
-function getCompanyInitial(company: string | null, title: string): string {
-  const source = (company || title || "N").trim();
-  return source[0]?.toUpperCase() ?? "N";
-}
-
-function getAvatarTone(seed: string): string {
-  let sum = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    sum += seed.charCodeAt(i);
-  }
-  return AVATAR_TONES[sum % AVATAR_TONES.length];
-}
-
-function getScoreTier(score: number): {
-  label: string;
-  strokeClass: string;
-  badgeClass: string;
-} {
-  if (score >= 80) {
-    return {
-      label: "Strong fit",
-      strokeClass: "text-teal-600",
-      badgeClass: "bg-teal-50 text-teal-800 border-teal-200/80",
-    };
-  }
-  if (score >= 60) {
-    return {
-      label: "Good fit",
-      strokeClass: "text-slate-500",
-      badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-    };
-  }
-  return {
-    label: "Fair fit",
-    strokeClass: "text-slate-400",
-    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
-  };
+function scoreTier(score: number): { label: string; strokeClass: string; textClass: string } {
+  if (score >= 80) return { label: "Strong fit", strokeClass: "text-teal-600", textClass: "text-teal-700" };
+  if (score >= 60) return { label: "Good fit", strokeClass: "text-slate-600", textClass: "text-slate-700" };
+  return { label: "Fair fit", strokeClass: "text-slate-400", textClass: "text-slate-600" };
 }
 
 function ScoreRing({ score, strokeClass }: { score: number; strokeClass: string }) {
@@ -61,14 +23,7 @@ function ScoreRing({ score, strokeClass }: { score: number; strokeClass: string 
   return (
     <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
       <svg className="h-11 w-11 -rotate-90" viewBox="0 0 40 40" aria-hidden="true">
-        <circle
-          cx="20"
-          cy="20"
-          r={radius}
-          fill="none"
-          strokeWidth="3"
-          className="stroke-slate-100"
-        />
+        <circle cx="20" cy="20" r={radius} fill="none" strokeWidth="3" className="stroke-slate-100" />
         <circle
           cx="20"
           cy="20"
@@ -82,9 +37,7 @@ function ScoreRing({ score, strokeClass }: { score: number; strokeClass: string 
           className={strokeClass}
         />
       </svg>
-      <span className="absolute font-mono text-[11px] font-semibold text-slate-900">
-        {score}%
-      </span>
+      <span className="absolute font-mono text-[11px] font-semibold text-black">{score}%</span>
     </div>
   );
 }
@@ -93,15 +46,13 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
   if (jobs.length === 0) return null;
 
   return (
-    <section aria-labelledby="recommended-heading" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <h2 id="recommended-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
+    <section aria-labelledby="recommended-heading" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-4">
+        <div className="flex items-baseline gap-2">
+          <h2 id="recommended-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Recommended opportunities
           </h2>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">
-            {jobs.length}
-          </span>
+          <span className="font-mono text-xs text-slate-400">{jobs.length}</span>
         </div>
 
         <Link
@@ -113,49 +64,37 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
         </Link>
       </div>
 
-      <ul className="divide-y divide-slate-100 bg-white rounded-xl">
+      <ul className="divide-y divide-slate-100 border-y border-slate-100">
         {jobs.map((job) => {
           const score = Math.max(0, Math.min(100, Math.round(job.match.relevance_score)));
-          const tier = getScoreTier(score);
-          const initial = getCompanyInitial(job.company, job.title);
-          const tone = getAvatarTone(job.company || job.title);
+          const tier = scoreTier(score);
 
           return (
             <li
               key={job.id}
-              className="flex items-center justify-between gap-4 px-6 py-4 transition-colors duration-150 hover:bg-slate-50/80"
+              className="flex items-center justify-between gap-4 py-3.5 transition-colors duration-150 hover:bg-slate-50/60"
             >
-              <div className="flex min-w-0 items-center gap-3.5">
-                <div
-                  aria-hidden="true"
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-semibold ${tone}`}
-                >
-                  {initial}
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">{job.title}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                    {job.company && (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <Building2 size={12} className="text-slate-400" aria-hidden="true" />
-                        {job.company}
-                      </span>
-                    )}
-                    {job.location && (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <MapPin size={12} className="text-slate-400" aria-hidden="true" />
-                        {job.location}
-                      </span>
-                    )}
-                    {!job.company && !job.location && <span>—</span>}
-                  </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-black">{job.title}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                  {job.company && (
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <Building2 size={12} className="text-slate-400" aria-hidden="true" />
+                      {job.company}
+                    </span>
+                  )}
+                  {job.location && (
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <MapPin size={12} className="text-slate-400" aria-hidden="true" />
+                      {job.location}
+                    </span>
+                  )}
+                  {!job.company && !job.location && <span>—</span>}
                 </div>
               </div>
 
               <div className="flex shrink-0 items-center gap-3">
-                <span
-                  className={`hidden rounded-full border px-2.5 py-0.5 text-[11px] font-semibold sm:inline-flex ${tier.badgeClass}`}
-                >
+                <span className={`hidden text-xs font-medium sm:inline ${tier.textClass}`}>
                   {tier.label}
                 </span>
                 <ScoreRing score={score} strokeClass={tier.strokeClass} />

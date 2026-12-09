@@ -6,16 +6,10 @@ export interface ResumeSummary {
   created_at: string;
 }
 
-const STATUS_META: Record<string, { badgeClass: string }> = {
-  COMPLETED: {
-    badgeClass: "bg-teal-50 text-teal-800 border-teal-200/80",
-  },
-  FAILED: {
-    badgeClass: "bg-red-50 text-red-800 border-red-200/80",
-  },
-  PROCESSING: {
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
-  },
+const STATUS_META: Record<string, { textClass: string; dotClass: string }> = {
+  COMPLETED: { textClass: "text-teal-700", dotClass: "bg-teal-500" },
+  FAILED: { textClass: "text-red-700", dotClass: "bg-red-500" },
+  PROCESSING: { textClass: "text-amber-700", dotClass: "bg-amber-500" },
 };
 
 export function formatDate(value: string): string {
@@ -27,14 +21,11 @@ export function formatDate(value: string): string {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? {
-    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
-  };
+  const meta = STATUS_META[status] ?? { textClass: "text-slate-700", dotClass: "bg-slate-400" };
 
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${meta.badgeClass}`}
-    >
+    <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${meta.textClass}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} aria-hidden="true" />
       {status}
     </span>
   );
@@ -46,12 +37,12 @@ function getFileMeta(fileName: string, fileType: string): { label: string; badge
     return { label: "PDF", badgeClass: "bg-teal-50 text-teal-700 border-teal-200/80" };
   }
   if (lower.endsWith(".docx")) {
-    return { label: "DOCX", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
+    return { label: "DOCX", badgeClass: "bg-slate-100 text-slate-800 border-slate-200" };
   }
   if (lower.endsWith(".doc")) {
-    return { label: "DOC", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
+    return { label: "DOC", badgeClass: "bg-slate-100 text-slate-800 border-slate-200" };
   }
-  return { label: "DOC", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
+  return { label: "DOC", badgeClass: "bg-slate-100 text-slate-800 border-slate-200" };
 }
 
 export function FileTypeBadge({ fileName, fileType }: { fileName: string; fileType: string }) {

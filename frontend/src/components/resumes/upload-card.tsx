@@ -109,12 +109,12 @@ export function UploadCard({
             <div className="min-w-0 flex-1">
               {file ? (
                 <>
-                  <p className="truncate text-sm font-medium text-slate-900">{file.name}</p>
-                  <p className="font-mono text-xs text-slate-500">{formatSize(file.size)}</p>
+                  <p className="truncate text-sm font-medium text-black">{file.name}</p>
+                  <p className="font-mono text-xs text-slate-600">{formatSize(file.size)}</p>
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-slate-700">
+                  <p className="text-sm text-slate-800">
                     Drag &amp; drop or{" "}
                     <span className="font-semibold text-teal-700 underline-offset-2">browse</span>
                   </p>
@@ -128,7 +128,7 @@ export function UploadCard({
                 type="button"
                 onClick={clearFile}
                 aria-label="Remove file"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
               >
                 <X size={15} aria-hidden="true" />
               </button>
@@ -156,7 +156,7 @@ export function UploadCard({
             onChange={(e) => setDescription(e.target.value)}
             maxLength={1000}
             placeholder="Optional description — e.g. Backend engineer, 5 years"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-black placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
           />
         )}
 

@@ -81,8 +81,8 @@ export default function JobsClient() {
   return (
     <div className="flex w-full flex-col gap-6">
       <header>
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">Jobs</h1>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">Jobs</h1>
+        <p className="mt-1.5 text-sm text-slate-600">
           Run discovery, then review roles matched to your resume. Expand any job for the match
           breakdown.
         </p>
@@ -129,7 +129,7 @@ export default function JobsClient() {
             <button
               type="button"
               onClick={() => setVisibleCount((count) => count + 5)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 hover:text-slate-950"
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-slate-50 hover:text-black"
             >
               Show more jobs ({visibleCount} of {jobs.length})
             </button>

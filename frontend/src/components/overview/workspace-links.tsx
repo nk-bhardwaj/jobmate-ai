@@ -1,97 +1,74 @@
 import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  Bookmark,
-  FileText,
-  Settings,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const LINKS = [
   {
     href: "/jobs",
     label: "Jobs",
     description: "Run discovery and review roles matched to your resume",
-    icon: Sparkles,
-    iconBg: "bg-teal-50 text-teal-700",
   },
   {
     href: "/resumes",
     label: "My Resumes",
     description: "Manage the resumes behind your dossier",
-    icon: FileText,
-    iconBg: "bg-teal-50 text-teal-700",
   },
   {
     href: "/saved-jobs",
     label: "Saved Jobs",
     description: "Roles you have set aside to review later",
-    icon: Bookmark,
-    iconBg: "bg-slate-100 text-slate-700",
   },
   {
     href: "/activity",
     label: "Activity",
     description: "A chronological log of workspace events",
-    icon: Activity,
-    iconBg: "bg-teal-50 text-teal-700",
   },
   {
     href: "/settings",
     label: "Settings",
     description: "Account and workspace preferences",
-    icon: Settings,
-    iconBg: "bg-slate-100 text-slate-700",
   },
 ];
 
 export function WorkspaceLinks() {
   return (
-    <section aria-labelledby="workspace-links-heading" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <section aria-labelledby="workspace-links-heading" className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
         <h2
           id="workspace-links-heading"
-          className="text-lg leading-tight font-semibold tracking-tight text-slate-900"
+          className="text-lg leading-tight font-semibold tracking-tight text-black"
         >
           Your workspace
         </h2>
-        <span className="text-xs font-medium text-slate-500">{LINKS.length} tools</span>
+        <span className="text-xs text-slate-400">{LINKS.length} tools</span>
       </div>
 
-      <div className="flex flex-col gap-1 rounded-xl border border-slate-100 bg-white">
-        {LINKS.map((item) => {
-          const Icon = item.icon;
-          return (
+      <ul className="divide-y divide-slate-100 border-y border-slate-100">
+        {LINKS.map((item, index) => (
+          <li key={item.href}>
             <Link
-              key={item.href}
               href={item.href}
-              className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-100/50 last:border-0 transition-all duration-150 hover:bg-slate-50/80"
+              className="group flex items-baseline gap-5 py-3.5 transition-colors duration-150"
             >
-              <div className="flex min-w-0 items-start gap-3.5">
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.iconBg}`}
-                >
-                  <Icon size={17} aria-hidden="true" />
+              <span className="shrink-0 font-mono text-xs text-slate-400">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-sm font-semibold text-black transition-colors duration-150 group-hover:text-teal-800">
+                  {item.label}
+                  <ArrowRight
+                    size={13}
+                    className="text-slate-300 transition-colors duration-150 group-hover:text-teal-700"
+                    aria-hidden="true"
+                  />
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-slate-900 transition-colors duration-150">
-                    {item.label}
-                  </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-slate-500">
-                    {item.description}
-                  </span>
+                <span className="mt-0.5 block text-xs leading-relaxed text-slate-600">
+                  {item.description}
                 </span>
-              </div>
-              <ArrowRight
-                size={15}
-                className="mt-1 shrink-0 text-slate-400 transition-colors duration-150"
-                aria-hidden="true"
-              />
+              </span>
             </Link>
-          );
-        })}
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
