@@ -52,7 +52,7 @@ export default function DashboardLayout({
     return (
       <div className="auth-ambient flex flex-1 items-center justify-center p-8">
         <div className="flex flex-col items-center gap-3.5 text-center">
-          <BrandMark className="h-10 w-10 shadow-sm" />
+          <BrandMark className="h-10 w-10" />
           <p className="text-xs font-medium text-slate-500">
             {isLoading ? "Loading workspace…" : "Redirecting to sign in…"}
           </p>
@@ -99,7 +99,7 @@ export default function DashboardLayout({
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close navigation"
-              className="absolute top-3.5 right-3.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+              className="absolute top-3.5 right-3.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
             >
               <X size={16} aria-hidden="true" />
             </button>

@@ -83,7 +83,7 @@ export default function OverviewPage() {
   const hasRecommendations = jobs.length > 0;
 
   return (
-    <div className="flex w-full flex-col gap-8">
+    <div className="flex w-full flex-col gap-6 md:gap-10">
       <OverviewHeader name={isLoading ? undefined : user?.name} showUpload={hasResumes} />
 
       {stats && <StatsSection stats={stats} />}

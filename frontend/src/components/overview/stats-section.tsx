@@ -59,8 +59,8 @@ export function StatsSection({ stats }: { stats: UserStats }) {
       hint: `${stats.resumes.total} total in your dossier`,
       progress: ratioPercent(stats.resumes.analyzed, stats.resumes.total),
       icon: FileCheck2,
-      iconBg: "bg-sky-50 text-sky-700",
-      barColor: "bg-sky-600",
+      iconBg: "bg-teal-50 text-teal-700",
+      barColor: "bg-teal-600",
     },
     {
       label: "Matches found",
@@ -68,8 +68,8 @@ export function StatsSection({ stats }: { stats: UserStats }) {
       hint: `${stats.matches.relevant} relevant · ${stats.matches.high_relevance} high fit`,
       progress: ratioPercent(stats.matches.relevant, stats.matches.total),
       icon: Target,
-      iconBg: "bg-indigo-50 text-indigo-700",
-      barColor: "bg-indigo-600",
+      iconBg: "bg-teal-50 text-teal-700",
+      barColor: "bg-teal-600",
     },
   ];
 
@@ -77,25 +77,18 @@ export function StatsSection({ stats }: { stats: UserStats }) {
     {
       label: "Average score",
       value: stats.matches.average_score !== null ? `${stats.matches.average_score}%` : "—",
-      dotClass: null,
     },
     {
       label: "Top score",
       value: stats.matches.top_score !== null ? `${stats.matches.top_score}%` : "—",
-      dotClass:
-        stats.matches.top_score !== null && stats.matches.top_score >= 80
-          ? "bg-emerald-500"
-          : null,
     },
     {
       label: "Active runs",
       value: String(stats.discovery.active_runs),
-      dotClass: stats.discovery.active_runs > 0 ? "bg-teal-500" : "bg-slate-300",
     },
     {
       label: "Failed runs",
       value: String(stats.discovery.failed_runs),
-      dotClass: stats.discovery.failed_runs > 0 ? "bg-red-500" : "bg-slate-300",
     },
   ];
 
@@ -104,8 +97,8 @@ export function StatsSection({ stats }: { stats: UserStats }) {
   return (
     <section aria-labelledby="stats-heading" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="stats-heading" className="text-base font-semibold tracking-tight text-slate-900">
-          At a glance
+        <h2 id="stats-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
+          Jobs, resumes, and matches
         </h2>
         {memberSince && (
           <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-500">
@@ -121,7 +114,7 @@ export function StatsSection({ stats }: { stats: UserStats }) {
           return (
             <div
               key={item.label}
-              className="card-elevated flex flex-col justify-between p-5 transition-shadow duration-150 hover:shadow-md"
+              className="card-elevated flex flex-col justify-between p-5"
             >
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-xs font-semibold text-slate-500">{item.label}</dt>
@@ -164,10 +157,7 @@ export function StatsSection({ stats }: { stats: UserStats }) {
         {secondary.map((item) => (
           <div key={item.label} className="flex items-center justify-between gap-3 px-5 py-3.5">
             <dt className="text-xs font-medium text-slate-500">{item.label}</dt>
-            <dd className="flex items-center gap-2 font-mono text-sm font-semibold text-slate-900">
-              {item.dotClass && (
-                <span className={`h-2 w-2 rounded-full ${item.dotClass}`} aria-hidden="true" />
-              )}
+            <dd className="font-mono text-sm font-semibold text-slate-900">
               <span>{item.value}</span>
             </dd>
           </div>

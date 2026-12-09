@@ -65,7 +65,7 @@ export function ResumeViewer({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900"
             >
               <X size={16} aria-hidden="true" />
             </button>

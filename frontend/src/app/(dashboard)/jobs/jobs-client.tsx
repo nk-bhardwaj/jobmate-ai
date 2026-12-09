@@ -12,6 +12,7 @@ const RECOMMENDED_LIMIT = 20;
 export default function JobsClient() {
   const [jobs, setJobs] = useState<RecommendedJob[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(5);
   const [jobsError, setJobsError] = useState(false);
   const [resumeId, setResumeId] = useState<string | null>(null);
   const [stats, setStats] = useState<DiscoveryStats | null>(null);
@@ -24,6 +25,7 @@ export default function JobsClient() {
       );
       setJobs(data.items);
       setTotal(data.total);
+      setVisibleCount(5);
       setJobsError(false);
     } catch {
       setJobsError(true);
@@ -79,7 +81,7 @@ export default function JobsClient() {
   return (
     <div className="flex w-full flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Jobs</h1>
+        <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">Jobs</h1>
         <p className="mt-1.5 text-sm text-slate-500">
           Run discovery, then review roles matched to your resume. Expand any job for the match
           breakdown.
@@ -102,7 +104,7 @@ export default function JobsClient() {
           <button
             type="button"
             onClick={loadJobs}
-            className="shrink-0 rounded-xl border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
+            className="min-h-11 shrink-0 rounded-xl border border-red-300 bg-white px-4 py-2.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
           >
             Retry
           </button>
@@ -120,7 +122,20 @@ export default function JobsClient() {
         </div>
       )}
 
-      {jobs !== null && !jobsError && <RecommendedJobsList jobs={jobs} total={total} />}
+      {jobs !== null && !jobsError && (
+        <>
+          <RecommendedJobsList jobs={jobs.slice(0, visibleCount)} total={total} />
+          {jobs.length > visibleCount && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + 5)}
+              className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 hover:text-slate-950"
+            >
+              Show more jobs ({visibleCount} of {jobs.length})
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 }

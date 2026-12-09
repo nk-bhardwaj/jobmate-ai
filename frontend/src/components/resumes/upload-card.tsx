@@ -140,7 +140,7 @@ export function UploadCard({
                 type="button"
                 onClick={clearFile}
                 aria-label="Remove file"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
               >
                 <X size={15} aria-hidden="true" />
               </button>
@@ -150,7 +150,7 @@ export function UploadCard({
           <button
             type="submit"
             disabled={!file || submitting}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 min-h-11 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <Loader2 size={15} className="animate-spin" aria-hidden="true" />

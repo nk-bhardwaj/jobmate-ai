@@ -18,8 +18,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               v{siteConfig.version}
             </span>
           </div>
-          <span className="hidden items-center gap-1.5 rounded-full border border-teal-200/80 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-800 sm:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-600" aria-hidden="true" />
+          <span className="hidden items-center rounded-full border border-teal-200/80 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-800 sm:inline-flex">
             Career Intelligence Platform
           </span>
         </div>
@@ -29,7 +28,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Product showcase column */}
           <section className="hidden lg:col-span-6 lg:block">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-3 py-1 text-xs font-medium text-teal-800 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-white px-3 py-1 text-xs font-medium text-teal-800">
               <Sparkles size={13} className="text-teal-600" aria-hidden="true" />
               Evidence-based career discovery
             </div>
@@ -44,7 +43,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             </p>
 
             {/* Floating UI preview card */}
-            <div className="mt-8 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.08)]">
+            <div className="mt-8 rounded-2xl border border-slate-200/90 bg-white/95 p-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-xs font-bold text-teal-700">

@@ -124,7 +124,7 @@ export default function ResumesClient() {
     <div className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+          <h1 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950 sm:text-3xl">
             My Resumes
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
@@ -135,7 +135,7 @@ export default function ResumesClient() {
           <button
             type="button"
             onClick={() => setUploadOpen((open) => !open)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-teal-800"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 min-h-11 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800"
           >
             <Upload size={15} aria-hidden="true" />
             {uploadOpen ? "Close upload" : "Upload resume"}

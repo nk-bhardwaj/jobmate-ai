@@ -6,18 +6,15 @@ export interface ResumeSummary {
   created_at: string;
 }
 
-const STATUS_META: Record<string, { badgeClass: string; dotClass: string }> = {
+const STATUS_META: Record<string, { badgeClass: string }> = {
   COMPLETED: {
-    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
-    dotClass: "bg-emerald-500",
+    badgeClass: "bg-teal-50 text-teal-800 border-teal-200/80",
   },
   FAILED: {
     badgeClass: "bg-red-50 text-red-800 border-red-200/80",
-    dotClass: "bg-red-500",
   },
   PROCESSING: {
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200/80",
-    dotClass: "bg-amber-500",
   },
 };
 
@@ -32,14 +29,12 @@ export function formatDate(value: string): string {
 export function StatusBadge({ status }: { status: string }) {
   const meta = STATUS_META[status] ?? {
     badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
-    dotClass: "bg-slate-400",
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${meta.badgeClass}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${meta.badgeClass}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} aria-hidden="true" />
       {status}
     </span>
   );
@@ -48,13 +43,13 @@ export function StatusBadge({ status }: { status: string }) {
 function getFileMeta(fileName: string, fileType: string): { label: string; badgeClass: string } {
   const lower = fileName.toLowerCase();
   if (fileType === "application/pdf" || lower.endsWith(".pdf")) {
-    return { label: "PDF", badgeClass: "bg-rose-50 text-rose-700 border-rose-200/80" };
+    return { label: "PDF", badgeClass: "bg-teal-50 text-teal-700 border-teal-200/80" };
   }
   if (lower.endsWith(".docx")) {
-    return { label: "DOCX", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80" };
+    return { label: "DOCX", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
   }
   if (lower.endsWith(".doc")) {
-    return { label: "DOC", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200/80" };
+    return { label: "DOC", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
   }
   return { label: "DOC", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" };
 }

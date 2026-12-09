@@ -64,10 +64,10 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_12px_36px_-8px_rgba(15,23,42,0.08)]">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
       <div className="p-7 sm:p-8">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+          <h2 className="text-2xl leading-tight font-semibold tracking-tight text-slate-950">
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h2>
           <p className="mt-1.5 text-sm text-slate-500">

@@ -17,9 +17,8 @@ export default function Home() {
   return (
     <main className="auth-ambient flex flex-1 items-center justify-center p-6">
       <div className="flex flex-col items-center gap-3.5 text-center">
-        <BrandMark className="h-10 w-10 shadow-sm" />
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-600" aria-hidden="true" />
+        <BrandMark className="h-10 w-10" />
+        <div className="text-xs font-medium text-slate-500">
           <span>Initializing workspace…</span>
         </div>
       </div>

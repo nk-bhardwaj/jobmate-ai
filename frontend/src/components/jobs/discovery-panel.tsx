@@ -7,7 +7,7 @@ import { ApiError, apiRequest } from "../../lib/api/client";
 import type { DiscoveryRun, DiscoveryStats } from "./types";
 
 const RUN_STATUS_STYLES: Record<string, string> = {
-  COMPLETED: "bg-emerald-50 text-emerald-800 border-emerald-200/80",
+  COMPLETED: "bg-teal-50 text-teal-800 border-teal-200/80",
   FAILED: "bg-red-50 text-red-800 border-red-200/80",
   PROCESSING: "bg-amber-50 text-amber-800 border-amber-200/80",
   PENDING: "bg-slate-100 text-slate-600 border-slate-200",
@@ -74,7 +74,7 @@ export function DiscoveryPanel({
             <Radar size={18} aria-hidden="true" />
           </span>
           <div>
-            <h2 id="discovery-heading" className="text-base font-semibold tracking-tight text-slate-900">
+            <h2 id="discovery-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
               Job discovery
             </h2>
             <p className="mt-1 max-w-lg text-sm text-slate-500">
@@ -87,7 +87,7 @@ export function DiscoveryPanel({
           type="button"
           onClick={start}
           disabled={!resumeId || starting || active}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 min-h-11 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {starting || active ? (
             <Loader2 size={15} className="animate-spin" aria-hidden="true" />

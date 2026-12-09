@@ -11,10 +11,7 @@ export interface RecommendedJob {
 
 const AVATAR_TONES = [
   "bg-teal-50 text-teal-700 border-teal-200/70",
-  "bg-sky-50 text-sky-700 border-sky-200/70",
-  "bg-indigo-50 text-indigo-700 border-indigo-200/70",
-  "bg-amber-50 text-amber-700 border-amber-200/70",
-  "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+  "bg-slate-50 text-slate-600 border-slate-200/70",
 ];
 
 function getCompanyInitial(company: string | null, title: string): string {
@@ -45,8 +42,8 @@ function getScoreTier(score: number): {
   if (score >= 60) {
     return {
       label: "Good fit",
-      strokeClass: "text-sky-600",
-      badgeClass: "bg-sky-50 text-sky-800 border-sky-200/80",
+      strokeClass: "text-slate-500",
+      badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
     };
   }
   return {
@@ -99,7 +96,7 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
     <section aria-labelledby="recommended-heading" className="card-elevated overflow-hidden">
       <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-4">
         <div className="flex items-center gap-2.5">
-          <h2 id="recommended-heading" className="text-base font-semibold tracking-tight text-slate-900">
+          <h2 id="recommended-heading" className="text-lg leading-tight font-semibold tracking-tight text-slate-900">
             Recommended opportunities
           </h2>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600">

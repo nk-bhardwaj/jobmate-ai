@@ -73,7 +73,7 @@ export function SidebarContent({
                         href={href}
                         onClick={onNavigate}
                         aria-current={active ? "page" : undefined}
-                        className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition-all duration-150 ${
+                        className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13.5px] transition-all duration-150 ${
                           active
                             ? "bg-teal-50/90 font-semibold text-teal-900"
                             : "font-medium text-slate-600 hover:bg-slate-100/75 hover:text-slate-950"
@@ -106,8 +106,7 @@ export function SidebarContent({
             <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               Discovery Engine
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-600" aria-hidden="true" />
+            <span className="inline-flex items-center rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700">
               Active
             </span>
           </div>
