@@ -27,3 +27,6 @@ opencode.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Celery Beat local schedule state
+celerybeat-schedule*

@@ -49,14 +49,15 @@ def create_celery_app(redis_url: str | None = None) -> Celery:
         task_reject_on_worker_lost=True,
         worker_prefetch_multiplier=1,
         broker_connection_retry_on_startup=True,
-        # Keep enqueue failures fast; callers leave the database row PENDING so
-        # the recovery task can retry it later.
+        # Retrying publishes rides out transient broker/DNS outages (9 attempts
+        # spanning ~35s); if the window exhausts, callers leave rows PENDING
+        # for the recovery sweep/beat to retry.
         task_publish_retry=True,
         task_publish_retry_policy={
-            "max_retries": 2,
-            "interval_start": 0,
-            "interval_step": 0.2,
-            "interval_max": 0.5,
+            "max_retries": 8,
+            "interval_start": 1.0,
+            "interval_step": 1.0,
+            "interval_max": 10.0,
         },
         # Task results are transient. Application state lives in PostgreSQL.
         result_expires=3600,

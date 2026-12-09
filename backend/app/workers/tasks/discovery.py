@@ -81,10 +81,11 @@ def enqueue_job_discovery(discovery_run_id: str) -> bool:
 
     try:
         run_job_discovery_task.delay(discovery_run_id)
-    except Exception:
-        logger.exception(
+    except Exception as exc:
+        logger.error(
             "Failed to enqueue job discovery for %s. The run remains PENDING until re-enqueued.",
             discovery_run_id,
+            exc_info=exc,
         )
         return False
 
