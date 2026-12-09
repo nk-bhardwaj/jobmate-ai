@@ -11,8 +11,10 @@ from app.modules.jobs.schemas import EmploymentType, SalaryPeriod
 EMPLOYMENT_TYPE_MAP: dict[str, EmploymentType] = {
     "full time": EmploymentType.FULL_TIME,
     "full-time": EmploymentType.FULL_TIME,
+    "full_time": EmploymentType.FULL_TIME,
     "part time": EmploymentType.PART_TIME,
     "part-time": EmploymentType.PART_TIME,
+    "part_time": EmploymentType.PART_TIME,
     "contractor": EmploymentType.CONTRACT,
     "contract": EmploymentType.CONTRACT,
     "intern": EmploymentType.INTERNSHIP,

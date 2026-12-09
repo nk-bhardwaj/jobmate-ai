@@ -348,6 +348,37 @@ def test_to_normalized_jobs_keeps_only_verbatim_urls_and_titled_jobs():
     assert job.raw["message_id"] == "msg-1"
 
 
+def test_to_normalized_jobs_handles_underscore_employment_type():
+    email = _email()
+    analysis = EmailAnalysis(
+        category=EmailCategory.JOB_ALERT,
+        jobs=[
+            ExtractedJob(
+                title="Backend Engineer",
+                company="Acme",
+                location="Remote",
+                description="Build APIs",
+                employment_type="full_time",
+                application_url=JOB_URL,
+            ),
+        ],
+    )
+
+    jobs = to_normalized_jobs(email, analysis)
+
+    assert len(jobs) == 1
+    job = jobs[0]
+    assert job.provider == "gmail"
+    assert job.external_id == "msg-1:0"
+    assert job.title == "Backend Engineer"
+    assert job.company == "Acme"
+    assert job.description == "Build APIs"
+    assert job.employment_type.value == "full_time"
+    assert job.application_url == JOB_URL
+    assert job.posted_at == NOW
+    assert job.raw["message_id"] == "msg-1"
+
+
 def test_to_normalized_jobs_supports_multiple_jobs_and_dedupes():
     other_url = "https://boards.example.com/jobs/43"
     email = _email(links=(JOB_URL, other_url))
