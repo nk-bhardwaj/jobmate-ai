@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import { ApiError } from "../../lib/api/client";
@@ -13,17 +13,29 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const redirectRef = useRef<number | undefined>(undefined);
 
-  // Already signed in (e.g. restored token) — skip the form.
+  // Already signed in (e.g. restored token) — skip the form. Suppressed while
+  // the post-login success message is showing; its timeout navigates instead.
   useEffect(() => {
-    if (!isLoading && isAuthenticated) router.replace("/overview");
-  }, [isLoading, isAuthenticated, router]);
+    if (!isLoading && isAuthenticated && !success) router.replace("/overview");
+  }, [isLoading, isAuthenticated, success, router]);
+
+  useEffect(
+    () => () => {
+      if (redirectRef.current) window.clearTimeout(redirectRef.current);
+    },
+    [],
+  );
 
   function switchMode(next: AuthMode) {
     if (next !== mode) {
+      if (redirectRef.current) window.clearTimeout(redirectRef.current);
       setMode(next);
       setError(null);
+      setSuccess(null);
     }
   }
 
@@ -44,7 +56,10 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
       setSubmitting(true);
       try {
         await register(name, email, password);
-        router.push("/login");
+        setSubmitting(false);
+        setSuccess("Account created — redirecting to sign in…");
+        setMode("login");
+        redirectRef.current = window.setTimeout(() => router.replace("/login"), 1200);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
         setSubmitting(false);
@@ -56,7 +71,9 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
     setSubmitting(true);
     try {
       await login(email, password);
-      router.push("/overview");
+      setSubmitting(false);
+      setSuccess("Signed in — redirecting to your workspace…");
+      redirectRef.current = window.setTimeout(() => router.push("/overview"), 900);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
       setSubmitting(false);
@@ -81,7 +98,13 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
           <AuthToggle mode={mode} onChange={switchMode} />
         </div>
 
-        <AuthForm mode={mode} error={error} submitting={submitting} onSubmit={handleSubmit} />
+        <AuthForm
+          mode={mode}
+          error={error}
+          success={success}
+          submitting={submitting}
+          onSubmit={handleSubmit}
+        />
       </div>
 
       <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-7 py-3 text-xs text-slate-500 sm:px-8">

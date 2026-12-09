@@ -1,23 +1,35 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import type { AuthMode } from "./auth-toggle";
 import { PasswordInput, inputClass } from "./password-input";
 
 export function AuthForm({
   mode,
   error,
+  success,
   submitting,
   onSubmit,
 }: {
   mode: AuthMode;
   error: string | null;
+  success: string | null;
   submitting: boolean;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
     <>
+      {success && (
+        <div
+          role="status"
+          className="mt-5 flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-xs leading-relaxed text-teal-800"
+        >
+          <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
+          <span>{success}</span>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
