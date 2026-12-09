@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import health
 from app.modules.auth import router as auth_router
 from app.modules.jobs import router as jobs_router
+from app.modules.jobs import router as jobs_router
 from app.modules.resumes import router as resumes_router
 from app.modules.stats import router as stats_router
 
