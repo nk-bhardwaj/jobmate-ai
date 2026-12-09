@@ -175,6 +175,76 @@ def _save_match(
         conn.commit()
 
 
+def _parse_parsed_data(value):
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return None
+    return value
+
+
+def _evaluate_recent_jobs(
+    *,
+    user_id: str,
+    resume_id: str,
+    parsed_data: dict,
+    parsed_at,
+    since,
+) -> int:
+    """Evaluate and store matches for jobs seen since ``since``.
+
+    Shared by discovery runs and Gmail syncs so both use the same AI pipeline
+    and idempotent write. Individual failures are logged and skipped.
+    """
+
+    with get_db_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT j.id, j.title, j.company, j.location, j.description,
+                   j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period
+            FROM jobs j
+            WHERE j.last_seen_at >= %s
+              AND NOT EXISTS (
+                  SELECT 1 FROM job_matches m
+                  WHERE m.user_id = %s
+                    AND m.job_id = j.id
+                    AND m.resume_id IS NOT DISTINCT FROM %s
+                    AND m.updated_at >= %s
+              )
+            ORDER BY j.last_seen_at DESC
+            LIMIT %s
+            """,
+            (
+                since,
+                user_id,
+                resume_id,
+                parsed_at,
+                settings.matching_batch_size,
+            ),
+        )
+        jobs = [_job_from_row(row) for row in cur.fetchall()]
+
+    created = 0
+    for job in jobs:
+        try:
+            evaluation = evaluate_job_match(parsed_data, job)
+            _save_match(
+                user_id=user_id,
+                job_id=job["id"],
+                resume_id=resume_id,
+                evaluation=evaluation,
+            )
+            created += 1
+        except Exception:
+            logger.warning(
+                "Job matching failed for job %s; continuing",
+                job["id"],
+                exc_info=True,
+            )
+    return created
+
+
 def match_jobs_for_discovery_run(discovery_run_id: str) -> int:
     """Evaluate a bounded batch of the run's jobs for its user.
 
@@ -208,61 +278,18 @@ def match_jobs_for_discovery_run(discovery_run_id: str) -> int:
         logger.info("Resume %s is not parsed; skipping job matching", resume_id)
         return 0
 
-    parsed_data = resume[0]
-    if isinstance(parsed_data, str):
-        try:
-            parsed_data = json.loads(parsed_data)
-        except json.JSONDecodeError:
-            parsed_data = None
+    parsed_data = _parse_parsed_data(resume[0])
     if not parsed_data:
         logger.info("Resume %s has no parsed data; skipping job matching", resume_id)
         return 0
 
-    with get_db_connection() as conn, conn.cursor() as cur:
-        cur.execute(
-            """
-            SELECT j.id, j.title, j.company, j.location, j.description,
-                   j.employment_type, j.salary_min, j.salary_max, j.currency, j.salary_period
-            FROM jobs j
-            WHERE j.last_seen_at >= %s
-              AND NOT EXISTS (
-                  SELECT 1 FROM job_matches m
-                  WHERE m.user_id = %s
-                    AND m.job_id = j.id
-                    AND m.resume_id IS NOT DISTINCT FROM %s
-                    AND m.updated_at >= %s
-              )
-            ORDER BY j.last_seen_at DESC
-            LIMIT %s
-            """,
-            (
-                run_created_at,
-                user_id,
-                resume_id,
-                resume[1],
-                settings.matching_batch_size,
-            ),
-        )
-        jobs = [_job_from_row(row) for row in cur.fetchall()]
-
-    created = 0
-    for job in jobs:
-        try:
-            evaluation = evaluate_job_match(parsed_data, job)
-            _save_match(
-                user_id=user_id,
-                job_id=job["id"],
-                resume_id=resume_id,
-                evaluation=evaluation,
-            )
-            created += 1
-        except Exception:
-            logger.warning(
-                "Job matching failed for run %s, job %s; continuing",
-                discovery_run_id,
-                job["id"],
-                exc_info=True,
-            )
+    created = _evaluate_recent_jobs(
+        user_id=user_id,
+        resume_id=resume_id,
+        parsed_data=parsed_data,
+        parsed_at=resume[1],
+        since=run_created_at,
+    )
 
     if created:
         with get_db_connection() as conn, conn.cursor() as cur:
@@ -273,4 +300,43 @@ def match_jobs_for_discovery_run(discovery_run_id: str) -> int:
             conn.commit()
 
     logger.info("Discovery run %s produced %d job match(es)", discovery_run_id, created)
+    return created
+
+
+def match_jobs_for_user(user_id: str, *, since) -> int:
+    """Match jobs seen since ``since`` against the user's newest parsed resume.
+
+    Used by Gmail ingestion. Returns 0 when the user has no parsed resume yet;
+    jobs are still stored, they simply are not scored.
+    """
+
+    with get_db_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT id, parsed_data, parsed_at
+            FROM resumes
+            WHERE user_id = %s AND parse_status = 'COMPLETED' AND parsed_data IS NOT NULL
+            ORDER BY created_at DESC
+            LIMIT 1
+            """,
+            (user_id,),
+        )
+        resume = cur.fetchone()
+
+    if resume is None:
+        logger.info("No parsed resume for this user; skipping job matching")
+        return 0
+
+    parsed_data = _parse_parsed_data(resume[1])
+    if not parsed_data:
+        return 0
+
+    created = _evaluate_recent_jobs(
+        user_id=user_id,
+        resume_id=str(resume[0]),
+        parsed_data=parsed_data,
+        parsed_at=resume[2],
+        since=since,
+    )
+    logger.info("Gmail sync produced %d job match(es)", created)
     return created

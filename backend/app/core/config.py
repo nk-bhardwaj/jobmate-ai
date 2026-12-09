@@ -65,5 +65,12 @@ class Settings(BaseSettings):
     gmail_redirect_uri: str = "http://localhost:8000/api/v1/gmail/callback"
     token_encryption_key: str | None = None
 
+    # Gmail ingestion limits: bounded mailbox scan per sync. The lookback cap
+    # is always applied, even on incremental syncs.
+    gmail_sync_days: int = 30
+    gmail_sync_max_messages: int = 100
+    gmail_sync_max_pages: int = 5
+    gmail_sync_max_attempts: int = 3
+
 
 settings = Settings()

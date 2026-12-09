@@ -121,6 +121,40 @@ CREATE TABLE gmail_connections (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     encrypted_refresh_token TEXT NOT NULL,
     scope TEXT NOT NULL,
+    last_synced_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Gmail synchronization runs: lifecycle mirrors job_discovery_runs.
+CREATE TABLE gmail_sync_runs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED')),
+    messages_found INTEGER NOT NULL DEFAULT 0,
+    messages_processed INTEGER NOT NULL DEFAULT 0,
+    jobs_extracted INTEGER NOT NULL DEFAULT 0,
+    jobs_stored INTEGER NOT NULL DEFAULT 0,
+    matches_created INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    started_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_gmail_sync_runs_user_created ON gmail_sync_runs(user_id, created_at DESC);
+CREATE INDEX idx_gmail_sync_runs_status ON gmail_sync_runs(status);
+
+-- Message-level idempotency: an email is classified at most once per user.
+CREATE TABLE gmail_processed_messages (
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL,
+    classification TEXT NOT NULL,
+    jobs_extracted INTEGER NOT NULL DEFAULT 0,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, message_id)
 );

@@ -11,7 +11,7 @@ import httpx
 import jwt
 
 from app.core.config import settings
-from app.core.crypto import encrypt_token
+from app.core.crypto import decrypt_token, encrypt_token
 from app.core.database import get_db_connection
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -28,12 +28,24 @@ VALUES (%s, %s, %s)
 ON CONFLICT (user_id) DO UPDATE
 SET encrypted_refresh_token = EXCLUDED.encrypted_refresh_token,
     scope = EXCLUDED.scope,
+    revoked_at = NULL,
+    last_synced_at = NULL,
     updated_at = now()
 RETURNING scope, created_at
 """
 
 _SELECT_CONNECTION = """
-SELECT scope, created_at FROM gmail_connections WHERE user_id = %s
+SELECT scope, created_at, revoked_at FROM gmail_connections WHERE user_id = %s
+"""
+
+_SELECT_REFRESH_TOKEN = """
+SELECT encrypted_refresh_token, revoked_at FROM gmail_connections WHERE user_id = %s
+"""
+
+_MARK_REVOKED = """
+UPDATE gmail_connections
+SET revoked_at = COALESCE(revoked_at, now()), updated_at = now()
+WHERE user_id = %s
 """
 
 
@@ -47,6 +59,14 @@ class GmailNotConfiguredError(GmailOAuthError):
 
 class GmailProviderError(GmailOAuthError):
     """Google could not be reached or rejected the token exchange."""
+
+
+class GmailNotConnectedError(GmailOAuthError):
+    """The user has not connected a Gmail account."""
+
+
+class GmailAuthorizationRevokedError(GmailOAuthError):
+    """Google no longer honours the stored refresh token; reconnect required."""
 
 
 class GmailOAuthService:
@@ -99,15 +119,77 @@ class GmailOAuthService:
         }
 
     def get_status(self, user_id: str) -> dict:
-        """Return whether the user has a stored Gmail connection."""
+        """Return whether the user has a usable Gmail connection."""
         with get_db_connection() as conn, conn.cursor() as cur:
             cur.execute(_SELECT_CONNECTION, (user_id,))
             row = cur.fetchone()
             conn.commit()
 
         if row is None:
-            return {"connected": False, "scope": None, "connected_at": None}
-        return {"connected": True, "scope": row[0], "connected_at": row[1]}
+            return {"connected": False, "scope": None, "connected_at": None, "revoked_at": None}
+        revoked_at = row[2]
+        return {
+            "connected": revoked_at is None,
+            "scope": row[0],
+            "connected_at": row[1],
+            "revoked_at": revoked_at,
+        }
+
+    def get_access_token(self, user_id: str) -> str:
+        """Exchange the stored refresh token for a short-lived access token.
+
+        Raises ``GmailNotConnectedError`` when no connection exists and
+        ``GmailAuthorizationRevokedError`` (marking the connection revoked)
+        when Google reports ``invalid_grant``.
+        """
+
+        with get_db_connection() as conn, conn.cursor() as cur:
+            cur.execute(_SELECT_REFRESH_TOKEN, (user_id,))
+            row = cur.fetchone()
+            conn.commit()
+
+        if row is None:
+            raise GmailNotConnectedError("Gmail is not connected")
+        if row[1] is not None:
+            raise GmailAuthorizationRevokedError("Gmail authorization was revoked; reconnect Gmail")
+
+        client_id, client_secret, _ = self._require_config()
+        try:
+            response = self._client.post(
+                GOOGLE_TOKEN_URL,
+                data={
+                    "client_id": client_id,
+                    "client_secret": client_secret,
+                    "refresh_token": decrypt_token(row[0]),
+                    "grant_type": "refresh_token",
+                },
+            )
+        except httpx.HTTPError as e:
+            raise GmailProviderError("Could not reach Google to refresh the Gmail token") from e
+
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+
+        if response.status_code == 200:
+            access_token = payload.get("access_token")
+            if isinstance(access_token, str) and access_token:
+                return access_token
+            raise GmailProviderError("Google returned no Gmail access token")
+
+        if response.status_code in (400, 401) and payload.get("error") == "invalid_grant":
+            self.mark_revoked(user_id)
+            raise GmailAuthorizationRevokedError("Gmail authorization was revoked; reconnect Gmail")
+        raise GmailProviderError("Google rejected the Gmail token refresh")
+
+    def mark_revoked(self, user_id: str) -> None:
+        """Flag the connection so the UI can ask the user to reconnect."""
+        with get_db_connection() as conn, conn.cursor() as cur:
+            cur.execute(_MARK_REVOKED, (user_id,))
+            conn.commit()
 
     def _require_config(self) -> tuple[str, str, str]:
         client_id = settings.gmail_client_id

@@ -19,7 +19,9 @@ from app.main import app
 from app.modules.gmail.routes import _get_service
 from app.modules.gmail.service import (
     GMAIL_SCOPE,
+    GmailAuthorizationRevokedError,
     GmailNotConfiguredError,
+    GmailNotConnectedError,
     GmailOAuthError,
     GmailOAuthService,
     GmailProviderError,
@@ -208,12 +210,17 @@ def test_complete_connection_maps_network_failure():
 
 
 def test_status_reports_connected_connection():
-    ctx, _ = _fake_db((GMAIL_SCOPE, NOW))
+    ctx, _ = _fake_db((GMAIL_SCOPE, NOW, None))
 
     with patch("app.modules.gmail.service.get_db_connection", return_value=ctx):
         status = gmail_oauth_service.get_status(USER_ID)
 
-    assert status == {"connected": True, "scope": GMAIL_SCOPE, "connected_at": NOW}
+    assert status == {
+        "connected": True,
+        "scope": GMAIL_SCOPE,
+        "connected_at": NOW,
+        "revoked_at": None,
+    }
 
 
 def test_status_reports_missing_connection():
@@ -222,7 +229,105 @@ def test_status_reports_missing_connection():
     with patch("app.modules.gmail.service.get_db_connection", return_value=ctx):
         status = gmail_oauth_service.get_status(USER_ID)
 
-    assert status == {"connected": False, "scope": None, "connected_at": None}
+    assert status == {
+        "connected": False,
+        "scope": None,
+        "connected_at": None,
+        "revoked_at": None,
+    }
+
+
+def test_status_reports_revoked_connection():
+    ctx, _ = _fake_db((GMAIL_SCOPE, NOW, NOW))
+
+    with patch("app.modules.gmail.service.get_db_connection", return_value=ctx):
+        status = gmail_oauth_service.get_status(USER_ID)
+
+    assert status["connected"] is False
+    assert status["revoked_at"] == NOW
+
+
+# --- access token refresh ----------------------------------------------------
+
+
+def test_get_access_token_exchanges_refresh_token():
+    ctx, cursor = _fake_db(("encrypted-refresh", None))
+    response = _token_response({"access_token": "access-value"})
+
+    with (
+        patch("app.modules.gmail.service.get_db_connection", return_value=ctx),
+        patch("app.modules.gmail.service.decrypt_token", return_value="refresh-value"),
+        patch.object(gmail_oauth_service._client, "post", return_value=response) as post,
+    ):
+        token = gmail_oauth_service.get_access_token(USER_ID)
+
+    assert token == "access-value"
+    assert post.call_args.kwargs["data"]["grant_type"] == "refresh_token"
+    assert post.call_args.kwargs["data"]["refresh_token"] == "refresh-value"
+    assert cursor.execute.call_args.args[1] == (USER_ID,)
+
+
+def test_get_access_token_requires_connection():
+    ctx, _ = _fake_db(None)
+
+    with (
+        patch("app.modules.gmail.service.get_db_connection", return_value=ctx),
+        pytest.raises(GmailNotConnectedError),
+    ):
+        gmail_oauth_service.get_access_token(USER_ID)
+
+
+def test_get_access_token_rejects_known_revoked_connection():
+    ctx, _ = _fake_db(("encrypted-refresh", NOW))
+
+    with (
+        patch("app.modules.gmail.service.get_db_connection", return_value=ctx),
+        pytest.raises(GmailAuthorizationRevokedError),
+    ):
+        gmail_oauth_service.get_access_token(USER_ID)
+
+
+def test_get_access_token_marks_connection_revoked_on_invalid_grant():
+    ctx, _ = _fake_db(("encrypted-refresh", None))
+    response = _token_response({"error": "invalid_grant"}, status_code=400)
+    revoked_ctx, revoked_cursor = _fake_db(None)
+
+    with (
+        patch(
+            "app.modules.gmail.service.get_db_connection",
+            side_effect=[ctx, revoked_ctx],
+        ),
+        patch("app.modules.gmail.service.decrypt_token", return_value="refresh-value"),
+        patch.object(gmail_oauth_service._client, "post", return_value=response),
+        pytest.raises(GmailAuthorizationRevokedError),
+    ):
+        gmail_oauth_service.get_access_token(USER_ID)
+
+    assert "revoked_at = COALESCE" in revoked_cursor.execute.call_args.args[0]
+
+
+def test_get_access_token_maps_google_failure():
+    ctx, _ = _fake_db(("encrypted-refresh", None))
+    response = _token_response({"error": "server_error"}, status_code=500)
+
+    with (
+        patch("app.modules.gmail.service.get_db_connection", return_value=ctx),
+        patch("app.modules.gmail.service.decrypt_token", return_value="refresh-value"),
+        patch.object(gmail_oauth_service._client, "post", return_value=response),
+        pytest.raises(GmailProviderError),
+    ):
+        gmail_oauth_service.get_access_token(USER_ID)
+
+
+def test_get_access_token_requires_config(monkeypatch):
+    ctx, _ = _fake_db(("encrypted-refresh", None))
+    monkeypatch.setattr(settings, "gmail_client_id", None)
+
+    with (
+        patch("app.modules.gmail.service.get_db_connection", return_value=ctx),
+        pytest.raises(GmailNotConfiguredError),
+    ):
+        gmail_oauth_service.get_access_token(USER_ID)
 
 
 # --- routes ------------------------------------------------------------------
@@ -324,10 +429,20 @@ def test_status_requires_authentication(service):
 
 
 def test_status_returns_connection_state(service):
-    service.get_status.return_value = {"connected": False, "scope": None, "connected_at": None}
+    service.get_status.return_value = {
+        "connected": False,
+        "scope": None,
+        "connected_at": None,
+        "revoked_at": None,
+    }
 
     response = _client().get("/api/v1/gmail/status")
 
     assert response.status_code == 200
-    assert response.json() == {"connected": False, "scope": None, "connected_at": None}
+    assert response.json() == {
+        "connected": False,
+        "scope": None,
+        "connected_at": None,
+        "revoked_at": None,
+    }
     service.get_status.assert_called_once_with(USER_ID)
