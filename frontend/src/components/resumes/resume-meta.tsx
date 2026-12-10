@@ -6,10 +6,10 @@ export interface ResumeSummary {
   created_at: string;
 }
 
-const STATUS_META: Record<string, { textClass: string; dotClass: string }> = {
-  COMPLETED: { textClass: "text-teal-700", dotClass: "bg-teal-500" },
-  FAILED: { textClass: "text-red-700", dotClass: "bg-red-500" },
-  PROCESSING: { textClass: "text-amber-700", dotClass: "bg-amber-500" },
+const STATUS_META: Record<string, { textClass: string }> = {
+  COMPLETED: { textClass: "text-teal-700" },
+  FAILED: { textClass: "text-red-700" },
+  PROCESSING: { textClass: "text-amber-700" },
 };
 
 export function formatDate(value: string): string {
@@ -21,11 +21,10 @@ export function formatDate(value: string): string {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { textClass: "text-slate-700", dotClass: "bg-slate-400" };
+  const meta = STATUS_META[status] ?? { textClass: "text-slate-700" };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${meta.textClass}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} aria-hidden="true" />
+    <span className={`inline-flex items-center text-[11px] font-medium ${meta.textClass}`}>
       {status}
     </span>
   );

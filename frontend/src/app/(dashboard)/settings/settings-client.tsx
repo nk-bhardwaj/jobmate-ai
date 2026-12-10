@@ -38,11 +38,11 @@ interface GmailSyncStatusResponse {
   last_run: GmailSyncRun | null;
 }
 
-const RUN_STATUS_STYLES: Record<SyncStatus, { textClass: string; dotClass: string }> = {
-  COMPLETED: { textClass: "text-teal-700", dotClass: "bg-teal-500" },
-  FAILED: { textClass: "text-red-700", dotClass: "bg-red-500" },
-  PROCESSING: { textClass: "text-amber-700", dotClass: "bg-amber-500" },
-  PENDING: { textClass: "text-slate-700", dotClass: "bg-slate-400" },
+const RUN_STATUS_STYLES: Record<SyncStatus, { textClass: string }> = {
+  COMPLETED: { textClass: "text-teal-700" },
+  FAILED: { textClass: "text-red-700" },
+  PROCESSING: { textClass: "text-amber-700" },
+  PENDING: { textClass: "text-slate-700" },
 };
 
 const ACTIVE_STATUSES = new Set<SyncStatus>(["PENDING", "PROCESSING"]);
@@ -216,7 +216,7 @@ export default function SettingsClient() {
 
           {connection !== null && (
             <span
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-xs font-medium ${
                 connection.connected
                   ? "border-teal-200 bg-teal-50 text-teal-800"
                   : connection.revoked_at
@@ -224,16 +224,6 @@ export default function SettingsClient() {
                     : "border-slate-200 bg-slate-50 text-slate-700"
               }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  connection.connected
-                    ? "bg-teal-500"
-                    : connection.revoked_at
-                      ? "bg-amber-500"
-                      : "bg-slate-400"
-                }`}
-                aria-hidden="true"
-              />
               {connection.connected
                 ? "Connected"
                 : connection.revoked_at
@@ -380,14 +370,10 @@ export default function SettingsClient() {
 
           {lastRun && (
             <span
-              className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${
+              className={`inline-flex shrink-0 items-center text-xs font-medium ${
                 RUN_STATUS_STYLES[lastRun.status].textClass
               }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${RUN_STATUS_STYLES[lastRun.status].dotClass}`}
-                aria-hidden="true"
-              />
               {lastRun.status}
             </span>
           )}

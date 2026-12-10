@@ -6,11 +6,11 @@ import { AlertCircle, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { ApiError, apiRequest } from "../../lib/api/client";
 import type { DiscoveryRun, DiscoveryStats } from "./types";
 
-const RUN_STATUS_STYLES: Record<string, { textClass: string; dotClass: string }> = {
-  COMPLETED: { textClass: "text-teal-700", dotClass: "bg-teal-500" },
-  FAILED: { textClass: "text-red-700", dotClass: "bg-red-500" },
-  PROCESSING: { textClass: "text-amber-700", dotClass: "bg-amber-500" },
-  PENDING: { textClass: "text-slate-700", dotClass: "bg-slate-400" },
+const RUN_STATUS_STYLES: Record<string, { textClass: string }> = {
+  COMPLETED: { textClass: "text-teal-700" },
+  FAILED: { textClass: "text-red-700" },
+  PROCESSING: { textClass: "text-amber-700" },
+  PENDING: { textClass: "text-slate-700" },
 };
 
 function isActive(status: string | undefined): boolean {
@@ -117,16 +117,10 @@ export function DiscoveryPanel({
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+              className={`inline-flex items-center text-xs font-medium ${
                 (RUN_STATUS_STYLES[run.status] ?? RUN_STATUS_STYLES.PENDING).textClass
               }`}
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  (RUN_STATUS_STYLES[run.status] ?? RUN_STATUS_STYLES.PENDING).dotClass
-                }`}
-                aria-hidden="true"
-              />
               {run.status}
             </span>
             <span className="font-mono text-xs text-slate-600">
