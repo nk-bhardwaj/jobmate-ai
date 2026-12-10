@@ -58,7 +58,6 @@ async def connect_gmail(
     return GmailConnectResponse(authorization_url=authorization_url)
 
 
-
 @router.get("/callback")
 async def gmail_callback(
     code: str | None = None,
@@ -90,6 +89,7 @@ async def gmail_callback(
         url=f"{frontend_url}/settings?gmail=connected",
         status_code=303,
     )
+
 
 @router.get("/status", response_model=GmailConnectionStatus)
 async def gmail_status(

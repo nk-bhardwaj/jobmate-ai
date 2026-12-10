@@ -35,6 +35,12 @@ STATS_ROW = (
     0.75,
     0.95,
     NOW,  # matches: total, relevant, high, avg, top, last
+    6,
+    2,
+    2,
+    1,
+    0,
+    1,  # applications: total, saved, applied, interview, rejected, offer
 )
 
 
@@ -58,6 +64,14 @@ def _stats_data(**overrides) -> dict:
             "average_score": 75,
             "top_score": 95,
             "last_matched_at": NOW,
+        },
+        "applications": {
+            "total": 6,
+            "saved": 2,
+            "applied": 2,
+            "interview": 1,
+            "rejected": 0,
+            "offer": 1,
         },
     }
     data.update(overrides)
@@ -110,6 +124,7 @@ def test_stats_returns_aggregates(service):
     assert body["discovery"]["jobs_discovered"] == 65
     assert body["matches"]["total"] == 40
     assert body["matches"]["average_score"] == 75
+    assert body["applications"]["offer"] == 1
     service.get_user_stats.assert_called_once_with(USER_ID)
 
 
@@ -187,14 +202,47 @@ def test_get_user_stats_maps_row_and_scales_scores():
     assert result["discovery"]["last_run_at"] == NOW
     assert result["matches"]["average_score"] == 75
     assert result["matches"]["top_score"] == 95
+    assert result["applications"] == {
+        "total": 6,
+        "saved": 2,
+        "applied": 2,
+        "interview": 1,
+        "rejected": 0,
+        "offer": 1,
+    }
 
     sql, params = conn.cursor_obj.executed[0]
     assert "FROM users" in sql
-    assert params == (USER_ID, USER_ID, 0.7, 0.9, USER_ID, USER_ID)
+    assert params == (USER_ID, USER_ID, 0.7, 0.9, USER_ID, USER_ID, USER_ID)
 
 
 def test_get_user_stats_empty_user_has_zero_counters():
-    empty_row = (NOW, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, None, 0, 0, 0, None, None, None)
+    empty_row = (
+        NOW,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        None,
+        0,    b
+        0,
+        0,
+        None,
+        None,
+        None,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
     patcher, _ = _patch_db([empty_row])
 
     with patcher:
@@ -204,6 +252,7 @@ def test_get_user_stats_empty_user_has_zero_counters():
     assert result["discovery"]["jobs_discovered"] == 0
     assert result["matches"]["average_score"] is None
     assert result["matches"]["top_score"] is None
+    assert result["applications"]["total"] == 0
 
 
 def test_get_user_stats_missing_user_raises():

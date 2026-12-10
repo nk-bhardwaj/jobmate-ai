@@ -44,6 +44,17 @@ match_stats AS (
         MAX(created_at)                                                    AS last_matched_at
     FROM job_matches
     WHERE user_id = %s
+),
+application_stats AS (
+    SELECT
+        COUNT(*)                                                            AS total,
+        COUNT(*) FILTER (WHERE status = 'SAVED')                            AS saved,
+        COUNT(*) FILTER (WHERE status = 'APPLIED')                          AS applied,
+        COUNT(*) FILTER (WHERE status = 'INTERVIEW')                        AS interview,
+        COUNT(*) FILTER (WHERE status = 'REJECTED')                         AS rejected,
+        COUNT(*) FILTER (WHERE status = 'OFFER')                            AS offer
+    FROM applications
+    WHERE user_id = %s
 )
 SELECT
     u.created_at,
@@ -51,11 +62,13 @@ SELECT
     rn.total_runs, rn.completed_runs, rn.failed_runs, rn.active_runs,
     rn.jobs_discovered, rn.last_run_at,
     ms.total, ms.relevant, ms.high_relevance,
-    ms.average_score, ms.top_score, ms.last_matched_at
+    ms.average_score, ms.top_score, ms.last_matched_at,
+    ap.total, ap.saved, ap.applied, ap.interview, ap.rejected, ap.offer
 FROM users u
 LEFT JOIN resume_stats rs ON TRUE
 LEFT JOIN run_stats rn ON TRUE
 LEFT JOIN match_stats ms ON TRUE
+LEFT JOIN application_stats ap ON TRUE
 WHERE u.id = %s
 """
 
@@ -71,7 +84,7 @@ class StatsService:
         with get_db_connection() as conn, conn.cursor() as cur:
             cur.execute(
                 _STATS_SQL,
-                (user_id, user_id, _RELEVANT_FLOOR, _HIGH_FLOOR, user_id, user_id),
+                (user_id, user_id, _RELEVANT_FLOOR, _HIGH_FLOOR, user_id, user_id, user_id),
             )
             row = cur.fetchone()
 
@@ -103,6 +116,14 @@ class StatsService:
                 "average_score": _score(row[15]),
                 "top_score": _score(row[16]),
                 "last_matched_at": row[17],
+            },
+            "applications": {
+                "total": int(row[18]),
+                "saved": int(row[19]),
+                "applied": int(row[20]),
+                "interview": int(row[21]),
+                "rejected": int(row[22]),
+                "offer": int(row[23]),
             },
         }
 

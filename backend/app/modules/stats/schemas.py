@@ -33,9 +33,19 @@ class MatchStats(BaseModel):
     last_matched_at: datetime | None = None
 
 
+class ApplicationStats(BaseModel):
+    total: int = 0
+    saved: int = 0
+    applied: int = 0
+    interview: int = 0
+    rejected: int = 0
+    offer: int = 0
+
+
 class UserStatsResponse(BaseModel):
     user_id: str
     member_since: datetime | None = None
     resumes: ResumeStats = Field(default_factory=ResumeStats)
     discovery: DiscoveryStats = Field(default_factory=DiscoveryStats)
     matches: MatchStats = Field(default_factory=MatchStats)
+    applications: ApplicationStats = Field(default_factory=ApplicationStats)
