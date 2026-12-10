@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
@@ -69,6 +70,8 @@ export default function SettingsClient() {
   const [disconnecting, setDisconnecting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     let cancelled = false;
@@ -115,6 +118,25 @@ export default function SettingsClient() {
       setSyncError(true);
     }
   }, []);
+
+  useEffect(() => {
+    const gmail = searchParams.get("gmail");
+    if (!gmail) return;
+    queueMicrotask(() => {
+      if (gmail === "connected") {
+        setNotice("Gmail connected successfully.");
+        loadConnection();
+      } else if (gmail === "error") {
+        setActionError("Google authorization was unsuccessful. Please try again.");
+      }
+    });
+    if (gmail === "connected" || gmail === "error") {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("gmail");
+      const query = params.toString();
+      router.replace(query ? `/settings?${query}` : "/settings", { scroll: false });
+    }
+  }, [searchParams, router, loadConnection]);
 
   const active = lastRun !== null && ACTIVE_STATUSES.has(lastRun.status);
 
