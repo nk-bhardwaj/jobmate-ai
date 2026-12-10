@@ -3,10 +3,13 @@ import JobDetailPageClient from "./job-detail-page-client";
 
 export const instant = false;
 
-export default function JobDetailPage({ params }: { params: { jobId: string } }) {
+export default async function JobDetailPage({
+  params,
+}: { params: Promise<{ jobId: string }> }) {
+  const { jobId } = await params;
   return (
     <Suspense fallback={null}>
-      <JobDetailPageClient jobId={params.jobId} />
+      <JobDetailPageClient jobId={jobId} />
     </Suspense>
   );
 }

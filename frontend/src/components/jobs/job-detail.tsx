@@ -101,6 +101,13 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!jobId) {
+      queueMicrotask(() => {
+        setError("Invalid job ID");
+        setLoading(false);
+      });
+      return;
+    }
     let cancelled = false;
     apiRequest<JobDetail>(`/api/v1/jobs/${jobId}`, { method: "GET" })
       .then((data) => {
