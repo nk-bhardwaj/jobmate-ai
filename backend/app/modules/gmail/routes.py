@@ -1,4 +1,7 @@
+import os
+
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import RedirectResponse
 
 from app.core.crypto import TokenEncryptionError
 from app.modules.gmail.schemas import (
@@ -55,22 +58,25 @@ async def connect_gmail(
     return GmailConnectResponse(authorization_url=authorization_url)
 
 
-@router.get("/callback", response_model=GmailConnectionStatus)
+
+@router.get("/callback")
 async def gmail_callback(
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
     service: GmailOAuthService = Depends(_get_service),
 ):
-    """Google redirect target. Identity comes from the signed ``state`` value."""
+    """Google redirect target. Identity comes from the signed state value."""
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+
     if error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Google authorization was denied",
+        return RedirectResponse(
+            url=f"{frontend_url}/settings?gmail=error",
+            status_code=303,
         )
 
     try:
-        connection = service.complete_connection(state=state, code=code)
+        service.complete_connection(state=state, code=code)
     except GmailNotConfiguredError as e:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e)) from e
     except TokenEncryptionError as e:
@@ -80,8 +86,10 @@ async def gmail_callback(
     except GmailOAuthError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
-    return GmailConnectionStatus(**connection)
-
+    return RedirectResponse(
+        url=f"{frontend_url}/settings?gmail=connected",
+        status_code=303,
+    )
 
 @router.get("/status", response_model=GmailConnectionStatus)
 async def gmail_status(

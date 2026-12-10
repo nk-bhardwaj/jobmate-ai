@@ -7,8 +7,8 @@ def test_health_endpoint_response_body(client):
     response = client.get("/api/v1/health")
     assert response.json() == {
         "status": "healthy",
-        "service": "JobMate AI",
-        "version": "0.1.0",
+        "service": "NorthLine",
+        "version": "1.0.0",
     }
 
 

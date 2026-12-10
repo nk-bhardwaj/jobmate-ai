@@ -430,16 +430,26 @@ def test_callback_is_reachable_without_bearer_token(service):
         "connected_at": NOW,
     }
 
-    response = _client().get("/api/v1/gmail/callback", params={"code": "x", "state": "s"})
+    response = _client().get(
+        "/api/v1/gmail/callback",
+        params={"code": "x", "state": "s"},
+        follow_redirects=False,
+    )
 
-    assert response.status_code == 200
+    assert response.status_code == 303
+    assert response.headers["location"] == "http://localhost:3000/settings?gmail=connected"
+    service.complete_connection.assert_called_once_with(state="s", code="x")
 
 
 def test_callback_reports_denied_consent(service):
-    response = _client().get("/api/v1/gmail/callback", params={"error": "access_denied"})
+    response = _client().get(
+        "/api/v1/gmail/callback",
+        params={"error": "access_denied"},
+        follow_redirects=False,
+    )
 
-    assert response.status_code == 400
-    assert response.json()["detail"] == "Google authorization was denied"
+    assert response.status_code == 303
+    assert response.headers["location"] == "http://localhost:3000/settings?gmail=error"
     service.complete_connection.assert_not_called()
 
 
@@ -450,13 +460,14 @@ def test_callback_returns_connection_status(service):
         "connected_at": NOW,
     }
 
-    response = _client().get("/api/v1/gmail/callback", params={"code": "c", "state": "s"})
+    response = _client().get(
+        "/api/v1/gmail/callback",
+        params={"code": "c", "state": "s"},
+        follow_redirects=False,
+    )
 
-    assert response.status_code == 200
-    body = response.json()
-    assert body["connected"] is True
-    assert body["scope"] == GMAIL_SCOPE
-    assert "token" not in body
+    assert response.status_code == 303
+    assert response.headers["location"] == "http://localhost:3000/settings?gmail=connected"
     service.complete_connection.assert_called_once_with(state="s", code="c")
 
 

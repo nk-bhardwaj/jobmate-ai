@@ -4,11 +4,11 @@ from app.main import app
 
 
 def test_app_metadata_title():
-    assert app.title == "JobMate AI"
+    assert app.title == "NorthLine"
 
 
 def test_app_metadata_version():
-    assert app.version == "0.1.0"
+    assert app.version == "1.0.0"
 
 
 def test_app_metadata_debug_false_by_default():
