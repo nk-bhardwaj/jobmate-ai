@@ -48,13 +48,13 @@ export function Topbar({
                   <ChevronRight
                     size={14}
                     aria-hidden="true"
-                    className="shrink-0 text-slate-400"
+                    className="shrink-0 text-slate-500"
                   />
                 )}
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="inline-flex min-h-11 items-center truncate font-medium text-slate-600 transition-colors duration-150 hover:text-black"
+                    className="inline-flex min-h-11 items-center truncate font-medium text-slate-800 transition-colors duration-150 hover:text-black"
                   >
                     {crumb.label}
                   </Link>

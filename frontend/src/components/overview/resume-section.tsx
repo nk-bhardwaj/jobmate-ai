@@ -73,7 +73,7 @@ export function ResumeSection({
           <h2 className="text-lg leading-tight font-semibold tracking-tight text-black">
             Upload your first resume
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-800">
             Parsing turns your resume into a structured dossier and starts job discovery. Once
             processed, Northline keeps evaluating new openings against your profile.
           </p>
@@ -103,7 +103,7 @@ export function ResumeSection({
         </div>
 
         <div className="md:max-w-xs">
-          <p className="text-xs font-medium text-slate-400">What Northline extracts</p>
+          <p className="text-xs font-medium text-slate-500">What Northline extracts</p>
           <ul className="mt-3 flex flex-col gap-2">
             {EXTRACTION_SIGNALS.map((signal) => (
               <li key={signal} className="flex items-start gap-2 text-[13px] text-slate-700">
@@ -124,7 +124,7 @@ export function ResumeSection({
           <h2 id="resumes-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Resumes
           </h2>
-          <span className="font-mono text-xs text-slate-400">{resumes.length}</span>
+          <span className="font-mono text-xs text-slate-500">{resumes.length}</span>
         </div>
         {showManageLink && (
           <Link
@@ -151,7 +151,7 @@ export function ResumeSection({
                   <p className="truncate text-sm font-semibold text-black">
                     {resume.file_name}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-800">
                     <StatusBadge status={resume.parse_status} />
                     <span className="font-mono text-[11px]">{formatDate(resume.created_at)}</span>
                   </div>

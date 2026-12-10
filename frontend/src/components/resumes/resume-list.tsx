@@ -32,9 +32,9 @@ export function ResumeList({
           <h2 id="resumes-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Resumes
           </h2>
-          <span className="font-mono text-xs text-slate-400">{resumes.length}</span>
+          <span className="font-mono text-xs text-slate-500">{resumes.length}</span>
         </div>
-        <p className="hidden text-xs text-slate-400 sm:block">
+        <p className="hidden text-xs text-slate-500 sm:block">
           Select a resume to see what was parsed
         </p>
       </div>
@@ -59,14 +59,14 @@ export function ResumeList({
                     <p className="truncate text-sm font-semibold text-black">
                       {resume.file_name}
                     </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-800">
                       <StatusBadge status={resume.parse_status} />
                       <span className="font-mono text-[11px]">{formatDate(resume.created_at)}</span>
                     </div>
                   </div>
                   <ChevronDown
                     size={16}
-                    className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                    className={`shrink-0 text-slate-500 transition-transform duration-200 ${
                       expanded ? "rotate-180" : ""
                     }`}
                     aria-hidden="true"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
-import { AlertCircle, FileText, Loader2, UploadCloud, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, Loader2, UploadCloud, X } from "lucide-react";
 import { RESUME_ACCEPT, validateResumeFile } from "../../lib/resumes/file";
 
 function formatSize(bytes: number): string {
@@ -21,10 +21,14 @@ export function UploadCard({
   const [description, setDescription] = useState("");
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function select(next: File | null) {
-    setError(null);
+    if (next) {
+      setError(null);
+      setSuccess(null);
+    }
     if (!next) {
       setFile(null);
       return;
@@ -39,7 +43,9 @@ export function UploadCard({
   }
 
   function clearFile() {
-    select(null);
+    setFile(null);
+    setError(null);
+    setSuccess(null);
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -54,14 +60,17 @@ export function UploadCard({
     if (!file || submitting) return;
     setSubmitting(true);
     setError(null);
+    setSuccess(null);
     const message = await onUpload(file, description.trim() || undefined);
     setSubmitting(false);
     if (message) {
       setError(message);
       return;
     }
+    setSuccess("Resume uploaded — parsing started. You can track its status below.");
     setDescription("");
-    clearFile();
+    setFile(null);
+    if (inputRef.current) inputRef.current.value = "";
   }
 
   return (
@@ -110,7 +119,7 @@ export function UploadCard({
               {file ? (
                 <>
                   <p className="truncate text-sm font-medium text-black">{file.name}</p>
-                  <p className="font-mono text-xs text-slate-600">{formatSize(file.size)}</p>
+                  <p className="font-mono text-xs text-slate-800">{formatSize(file.size)}</p>
                 </>
               ) : (
                 <>
@@ -118,7 +127,7 @@ export function UploadCard({
                     Drag &amp; drop or{" "}
                     <span className="font-semibold text-teal-700 underline-offset-2">browse</span>
                   </p>
-                  <p className="text-xs text-slate-400">PDF or DOCX · max 10 MB</p>
+                  <p className="text-xs text-slate-500">PDF or DOCX · max 10 MB</p>
                 </>
               )}
             </div>
@@ -128,7 +137,7 @@ export function UploadCard({
                 type="button"
                 onClick={clearFile}
                 aria-label="Remove file"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
               >
                 <X size={15} aria-hidden="true" />
               </button>
@@ -156,8 +165,18 @@ export function UploadCard({
             onChange={(e) => setDescription(e.target.value)}
             maxLength={1000}
             placeholder="Optional description — e.g. Backend engineer, 5 years"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-black placeholder:text-slate-400 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-black placeholder:text-slate-500 focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-100"
           />
+        )}
+
+        {success && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs text-teal-800"
+          >
+            <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />
+            {success}
+          </p>
         )}
 
         {error && (

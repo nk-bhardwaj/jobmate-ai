@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <span className="text-[17px] font-semibold tracking-tight text-black">
               {siteConfig.name}
             </span>
-            <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+            <span className="rounded-full border border-slate-200 bg-slate-100/80 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-800">
               v{siteConfig.version}
             </span>
           </div>
@@ -46,7 +46,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     <p className="text-sm font-semibold text-black">
                       Senior Product Engineer
                     </p>
-                    <p className="text-xs text-slate-600">Verified Discovery · San Francisco</p>
+                    <p className="text-xs text-slate-800">Verified Discovery · San Francisco</p>
                   </div>
                 </div>
 

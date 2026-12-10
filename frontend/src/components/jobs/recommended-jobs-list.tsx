@@ -8,7 +8,7 @@ import { CompanyLogo } from "./company-logo";
 function scoreTier(score: number): { label: string; textClass: string } {
   if (score >= 80) return { label: "Strong fit", textClass: "text-teal-700" };
   if (score >= 60) return { label: "Good fit", textClass: "text-slate-700" };
-  return { label: "Fair fit", textClass: "text-slate-600" };
+  return { label: "Fair fit", textClass: "text-slate-800" };
 }
 
 export function RecommendedJobsList({
@@ -24,7 +24,7 @@ export function RecommendedJobsList({
         <h2 className="text-lg leading-tight font-semibold tracking-tight text-black">
           No matches yet
         </h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-800">
           Run discovery once your resume has been parsed. New roles will be scored against your
           profile and appear here.
         </p>
@@ -39,9 +39,9 @@ export function RecommendedJobsList({
           <h2 id="jobs-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Recommended jobs
           </h2>
-          <span className="font-mono text-xs text-slate-400">{total}</span>
+          <span className="font-mono text-xs text-slate-500">{total}</span>
         </div>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           Showing {jobs.length} of {total}
         </p>
       </div>
@@ -65,16 +65,16 @@ export function RecommendedJobsList({
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-black">{job.title}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-800">
                       {job.company && (
                         <span className="inline-flex items-center gap-1 truncate">
-                          <Building2 size={12} className="text-slate-400" aria-hidden="true" />
+                          <Building2 size={12} className="text-slate-500" aria-hidden="true" />
                           {job.company}
                         </span>
                       )}
                       {job.location && (
                         <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin size={12} className="text-slate-400" aria-hidden="true" />
+                          <MapPin size={12} className="text-slate-500" aria-hidden="true" />
                           {job.location}
                         </span>
                       )}

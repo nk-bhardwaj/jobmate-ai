@@ -36,6 +36,7 @@ async function extractErrorMessage(response: Response): Promise<string> {
 export async function apiRequest<T>(path: string, options: ApiRequestOptions): Promise<T> {
   const { method, body, headers } = options;
   const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "";
+  console.log("API BASE URL:", baseUrl);
 
   const token = getAccessToken();
   const response = await fetch(`${baseUrl}${path}`, {

@@ -50,7 +50,7 @@ export function SidebarContent({
           <BrandMark className="h-7 w-7 shrink-0" />
           <span className="text-[17px] font-semibold tracking-tight">{siteConfig.name}</span>
         </Link>
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-600">
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-800">
           v{siteConfig.version}
         </span>
       </div>
@@ -61,7 +61,7 @@ export function SidebarContent({
           const items = NAV_ITEMS.filter((item) => item.group === group);
           return (
             <div key={group}>
-              <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              <p className="px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 {group}
               </p>
               <ul className="mt-2 flex flex-col gap-1">
@@ -84,7 +84,7 @@ export function SidebarContent({
                           className={`shrink-0 transition-colors duration-150 ${
                             active
                               ? "text-teal-700"
-                              : "text-slate-400 group-hover:text-slate-800"
+                              : "text-slate-500 group-hover:text-slate-800"
                           }`}
                           aria-hidden="true"
                         />
@@ -102,7 +102,7 @@ export function SidebarContent({
       {/* Bottom status widget */}
       <div className="p-3.5">
         <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
             Continuously indexing verified roles against your dossier.
           </p>
         </div>

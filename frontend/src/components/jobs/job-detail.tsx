@@ -47,14 +47,14 @@ function scoreTier(score: number): { label: string; strokeClass: string; textCla
   if (score >= 60) {
     return {
       label: "Good fit",
-      strokeClass: "text-slate-600",
+      strokeClass: "text-slate-800",
       textClass: "text-slate-700",
     };
   }
   return {
     label: "Fair fit",
-    strokeClass: "text-slate-400",
-    textClass: "text-slate-600",
+    strokeClass: "text-slate-500",
+    textClass: "text-slate-800",
   };
 }
 
@@ -193,7 +193,7 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
           <ArrowLeft size={18} aria-hidden="true" />
         </Link>
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-600">Job details</p>
+          <p className="text-xs font-medium text-slate-800">Job details</p>
         </div>
       </div>
 
@@ -204,16 +204,16 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
               <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">
                 {job.title}
               </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-800">
                 {job.company && (
                   <span className="inline-flex items-center gap-1 truncate">
-                    <Building2 size={14} className="text-slate-400" aria-hidden="true" />
+                    <Building2 size={14} className="text-slate-500" aria-hidden="true" />
                     {job.company}
                   </span>
                 )}
                 {job.location && (
                   <span className="inline-flex items-center gap-1 truncate">
-                    <MapPin size={14} className="text-slate-400" aria-hidden="true" />
+                    <MapPin size={14} className="text-slate-500" aria-hidden="true" />
                     {job.location}
                   </span>
                 )}
@@ -248,20 +248,20 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
             <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {salary && (
                 <div>
-                  <dt className="text-xs font-medium text-slate-600">Salary</dt>
+                  <dt className="text-xs font-medium text-slate-800">Salary</dt>
                   <dd className="mt-0.5 font-mono text-sm font-semibold text-black">{salary}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-xs font-medium text-slate-600">Employment type</dt>
+                <dt className="text-xs font-medium text-slate-800">Employment type</dt>
                 <dd className="mt-0.5 capitalize text-sm text-black">{job.employment_type.replace(/_/g, " ")}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-600">Posted</dt>
+                <dt className="text-xs font-medium text-slate-800">Posted</dt>
                 <dd className="mt-0.5 font-mono text-sm text-black">{formatDate(job.posted_at) ?? "\u2014"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-600">Source</dt>
+                <dt className="text-xs font-medium text-slate-800">Source</dt>
                 <dd className="mt-0.5 text-sm text-black capitalize">{job.provider}</dd>
               </div>
             </dl>
@@ -275,27 +275,27 @@ export function JobDetailClient({ jobId }: { jobId: string }) {
 
             <div className="mt-4 grid gap-6 sm:grid-cols-2">
               <div>
-                <p className="text-xs font-medium text-slate-600">
+                <p className="text-xs font-medium text-slate-800">
                   Matching skills
                 </p>
                 <div className="mt-2">
                   {job.match.matching_skills.length > 0 ? (
                     <SkillChips skills={job.match.matching_skills} tone="match" />
                   ) : (
-                    <p className="mt-1 text-sm text-slate-600">No matching skills identified</p>
+                    <p className="mt-1 text-sm text-slate-800">No matching skills identified</p>
                   )}
                 </div>
               </div>
 
               <div>
-                <p className="text-xs font-medium text-slate-600">
+                <p className="text-xs font-medium text-slate-800">
                   Missing skills
                 </p>
                 <div className="mt-2">
                   {job.match.missing_skills.length > 0 ? (
                     <SkillChips skills={job.match.missing_skills} tone="missing" />
                   ) : (
-                    <p className="mt-1 text-sm text-slate-600">No missing skills identified</p>
+                    <p className="mt-1 text-sm text-slate-800">No missing skills identified</p>
                   )}
                 </div>
               </div>

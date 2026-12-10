@@ -75,17 +75,17 @@ export function StatsSection({ stats }: { stats: UserStats }) {
         <h2 id="stats-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
           Jobs, resumes, and matches
         </h2>
-        {memberSince && <span className="text-xs text-slate-400">Member since {memberSince}</span>}
+        {memberSince && <span className="text-xs text-slate-500">Member since {memberSince}</span>}
       </div>
 
       <div className="grid border-y border-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-slate-100">
         {primary.map((item) => (
           <div key={item.label} className="py-5 sm:px-6 sm:first:pl-0">
-            <dt className="text-xs font-medium text-slate-600">{item.label}</dt>
+            <dt className="text-xs font-medium text-slate-800">{item.label}</dt>
             <dd className="mt-2 text-3xl font-semibold tracking-tight text-black tabular-nums">
               {item.value.toLocaleString()}
             </dd>
-            <p className="mt-1 text-xs text-slate-600">{item.hint}</p>
+            <p className="mt-1 text-xs text-slate-800">{item.hint}</p>
           </div>
         ))}
       </div>
@@ -93,7 +93,7 @@ export function StatsSection({ stats }: { stats: UserStats }) {
       <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
         {secondary.map((item) => (
           <div key={item.label} className="flex items-baseline justify-between gap-2">
-            <dt className="text-xs text-slate-600">{item.label}</dt>
+            <dt className="text-xs text-slate-800">{item.label}</dt>
             <dd className="font-mono text-sm font-medium text-black">{item.value}</dd>
           </div>
         ))}

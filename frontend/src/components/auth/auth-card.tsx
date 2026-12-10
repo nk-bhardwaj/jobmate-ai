@@ -81,13 +81,13 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
       <div className="p-7 sm:p-8">
         <div>
           <h2 className="text-2xl leading-tight font-semibold tracking-tight text-black">
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h2>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-slate-800">
             {mode === "login"
               ? "Sign in to access your resume dossiers and matches."
               : "Set up your Northline workspace in seconds."}
@@ -107,7 +107,7 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
         />
       </div>
 
-      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-7 py-3 text-xs text-slate-600 sm:px-8">
+      <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-7 py-3 text-xs text-slate-800 sm:px-8">
         <span className="inline-flex items-center gap-1.5">
           <Lock size={12} className="text-teal-700" aria-hidden="true" />
           Encrypted session

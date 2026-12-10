@@ -13,8 +13,8 @@ export interface RecommendedJob {
 
 function scoreTier(score: number): { label: string; strokeClass: string; textClass: string } {
   if (score >= 80) return { label: "Strong fit", strokeClass: "text-teal-600", textClass: "text-teal-700" };
-  if (score >= 60) return { label: "Good fit", strokeClass: "text-slate-600", textClass: "text-slate-700" };
-  return { label: "Fair fit", strokeClass: "text-slate-400", textClass: "text-slate-600" };
+  if (score >= 60) return { label: "Good fit", strokeClass: "text-slate-800", textClass: "text-slate-700" };
+  return { label: "Fair fit", strokeClass: "text-slate-500", textClass: "text-slate-800" };
 }
 
 function ScoreRing({ score, strokeClass }: { score: number; strokeClass: string }) {
@@ -54,7 +54,7 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
           <h2 id="recommended-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Recommended opportunities
           </h2>
-          <span className="font-mono text-xs text-slate-400">{jobs.length}</span>
+          <span className="font-mono text-xs text-slate-500">{jobs.length}</span>
         </div>
 
         <Link
@@ -85,16 +85,16 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
                   />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-black">{job.title}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-800">
                     {job.company && (
                       <span className="inline-flex items-center gap-1 truncate">
-                        <Building2 size={12} className="text-slate-400" aria-hidden="true" />
+                        <Building2 size={12} className="text-slate-500" aria-hidden="true" />
                         {job.company}
                       </span>
                     )}
                     {job.location && (
                       <span className="inline-flex items-center gap-1 truncate">
-                        <MapPin size={12} className="text-slate-400" aria-hidden="true" />
+                        <MapPin size={12} className="text-slate-500" aria-hidden="true" />
                         {job.location}
                       </span>
                     )}

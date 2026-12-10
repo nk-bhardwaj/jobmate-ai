@@ -71,7 +71,7 @@ function dateRange(start: string | null, end: string | null): string {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="text-xs font-medium text-slate-600">{title}</h4>
+      <h4 className="text-xs font-medium text-slate-800">{title}</h4>
       <div className="mt-2.5">{children}</div>
     </div>
   );
@@ -80,7 +80,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function ContactLine({ icon: Icon, value }: { icon: LucideIcon; value: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-slate-700">
-      <Icon size={13} className="text-slate-400" aria-hidden="true" />
+      <Icon size={13} className="text-slate-500" aria-hidden="true" />
       {value}
     </span>
   );
@@ -117,7 +117,7 @@ export function ParsedResumeDetails({ resumeId }: { resumeId: string }) {
 
   if (!data) {
     return (
-      <div className="flex items-center gap-2 text-sm text-slate-600">
+      <div className="flex items-center gap-2 text-sm text-slate-800">
         <Loader2 size={15} className="animate-spin" aria-hidden="true" />
         Loading parsed resume…
       </div>
@@ -148,7 +148,7 @@ export function ParsedResumeDetails({ resumeId }: { resumeId: string }) {
   const parsed = data.parsed_data;
   if (!parsed) {
     return (
-      <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+      <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-800">
         No structured data was extracted from this resume.
       </p>
     );
@@ -210,7 +210,7 @@ export function ParsedResumeDetails({ resumeId }: { resumeId: string }) {
                   {exp.title ?? "Role"}
                   {exp.company ? ` · ${exp.company}` : ""}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-600">
+                <p className="mt-0.5 text-xs text-slate-800">
                   {[exp.location, dateRange(exp.start_date, exp.end_date)]
                     .filter(Boolean)
                     .join(" · ")}
@@ -234,7 +234,7 @@ export function ParsedResumeDetails({ resumeId }: { resumeId: string }) {
                 <p className="text-sm font-semibold text-black">
                   {edu.institution ?? "Institution"}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-600">
+                <p className="mt-0.5 text-xs text-slate-800">
                   {[edu.degree, edu.field_of_study, dateRange(edu.start_date, edu.end_date)]
                     .filter(Boolean)
                     .join(" · ")}
@@ -257,7 +257,7 @@ export function ParsedResumeDetails({ resumeId }: { resumeId: string }) {
                   </p>
                 )}
                 {project.technologies.length > 0 && (
-                  <p className="mt-1 font-mono text-[11px] text-slate-600">
+                  <p className="mt-1 font-mono text-[11px] text-slate-800">
                     {project.technologies.join(" · ")}
                   </p>
                 )}

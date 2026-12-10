@@ -189,7 +189,7 @@ export default function SettingsClient() {
         <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">
           Settings
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-800">
           Connect your job sources and control how Northline imports opportunities.
         </p>
       </header>
@@ -207,7 +207,7 @@ export default function SettingsClient() {
               >
                 Gmail
               </h2>
-              <p className="mt-1 max-w-lg text-sm text-slate-600">
+              <p className="mt-1 max-w-lg text-sm text-slate-800">
                 Read job alerts and application emails from your inbox. Northline never sends,
                 edits, or deletes messages.
               </p>
@@ -271,7 +271,7 @@ export default function SettingsClient() {
                 importing job emails.
               </p>
             ) : (
-              <p className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-600">
+              <p className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-800">
                 No Gmail account is connected yet.
               </p>
             )}
@@ -362,7 +362,7 @@ export default function SettingsClient() {
             >
               Email job sync
             </h2>
-            <p className="mt-1 max-w-lg text-sm text-slate-600">
+            <p className="mt-1 max-w-lg text-sm text-slate-800">
               Each sync reads new job-related email, extracts real listings, and scores them
               against your latest resume.
             </p>
@@ -396,14 +396,14 @@ export default function SettingsClient() {
         )}
 
         {!syncError && lastRun === null && (
-          <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-600">
+          <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-800">
             No syncs yet. Connect Gmail, then run a sync to import job emails.
           </p>
         )}
 
         {!syncError && lastRun && (
           <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
               <span>Started {formatDate(lastRun.started_at ?? lastRun.created_at)}</span>
               <span>
                 {lastRun.completed_at ? `Finished ${formatDate(lastRun.completed_at)}` : "In progress"}
@@ -412,22 +412,22 @@ export default function SettingsClient() {
 
             <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 sm:grid-cols-4">
               <div>
-                <dt className="text-xs text-slate-600">Emails processed</dt>
+                <dt className="text-xs text-slate-800">Emails processed</dt>
                 <dd className="mt-1 font-mono text-lg text-black">
                   {lastRun.messages_processed}
-                  <span className="text-sm text-slate-400"> / {lastRun.messages_found}</span>
+                  <span className="text-sm text-slate-500"> / {lastRun.messages_found}</span>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-600">Jobs extracted</dt>
+                <dt className="text-xs text-slate-800">Jobs extracted</dt>
                 <dd className="mt-1 font-mono text-lg text-black">{lastRun.jobs_extracted}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-600">Jobs stored</dt>
+                <dt className="text-xs text-slate-800">Jobs stored</dt>
                 <dd className="mt-1 font-mono text-lg text-black">{lastRun.jobs_stored}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-600">Matches created</dt>
+                <dt className="text-xs text-slate-800">Matches created</dt>
                 <dd className="mt-1 font-mono text-lg text-black">{lastRun.matches_created}</dd>
               </div>
             </dl>

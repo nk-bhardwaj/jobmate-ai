@@ -73,7 +73,7 @@ export function DiscoveryPanel({
           <h2 id="discovery-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
             Job discovery
           </h2>
-          <p className="mt-1 max-w-lg text-sm text-slate-600">
+          <p className="mt-1 max-w-lg text-sm text-slate-800">
             Search verified sources and score new roles against your parsed resume.
           </p>
         </div>
@@ -123,7 +123,7 @@ export function DiscoveryPanel({
             >
               {run.status}
             </span>
-            <span className="font-mono text-xs text-slate-600">
+            <span className="font-mono text-xs text-slate-800">
               {run.jobs_found} jobs found · {run.matches_created} matches
             </span>
           </div>
@@ -134,18 +134,18 @@ export function DiscoveryPanel({
       {stats && (
         <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-3">
           <div>
-            <dt className="text-xs text-slate-600">Jobs discovered</dt>
+            <dt className="text-xs text-slate-800">Jobs discovered</dt>
             <dd className="mt-1 font-mono text-lg text-black">{stats.jobs_discovered}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-600">Runs completed</dt>
+            <dt className="text-xs text-slate-800">Runs completed</dt>
             <dd className="mt-1 font-mono text-lg text-black">
               {stats.completed_runs}
-              <span className="text-sm text-slate-400"> / {stats.total_runs}</span>
+              <span className="text-sm text-slate-500"> / {stats.total_runs}</span>
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-600">Last run</dt>
+            <dt className="text-xs text-slate-800">Last run</dt>
             <dd className="mt-1 text-sm text-slate-800">
               {stats.last_run_at
                 ? new Date(stats.last_run_at).toLocaleDateString(undefined, {
