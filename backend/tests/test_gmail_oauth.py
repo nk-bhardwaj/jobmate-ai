@@ -19,6 +19,7 @@ from app.main import app
 from app.modules.gmail.routes import _get_service
 from app.modules.gmail.service import (
     GMAIL_SCOPE,
+    GOOGLE_REVOKE_URL,
     GmailAuthorizationRevokedError,
     GmailNotConfiguredError,
     GmailNotConnectedError,
@@ -248,8 +249,6 @@ def test_status_reports_revoked_connection():
 
 
 # --- access token refresh ----------------------------------------------------
-
-
 def test_get_access_token_exchanges_refresh_token():
     ctx, cursor = _fake_db(("encrypted-refresh", None))
     response = _token_response({"access_token": "access-value"})
@@ -328,6 +327,63 @@ def test_get_access_token_requires_config(monkeypatch):
         pytest.raises(GmailNotConfiguredError),
     ):
         gmail_oauth_service.get_access_token(USER_ID)
+
+
+# --- disconnect --------------------------------------------------------------
+
+
+def test_disconnect_revokes_refresh_token_and_deletes_connection():
+    read_ctx, _ = _fake_db(("encrypted-refresh", None))
+    delete_ctx, delete_cursor = _fake_db(None)
+    response = _token_response({})
+
+    with (
+        patch(
+            "app.modules.gmail.service.get_db_connection",
+            side_effect=[read_ctx, delete_ctx],
+        ),
+        patch("app.modules.gmail.service.decrypt_token", return_value="refresh-value"),
+        patch.object(gmail_oauth_service._client, "post", return_value=response) as post,
+    ):
+        gmail_oauth_service.disconnect(USER_ID)
+
+    assert post.call_args.args[0] == GOOGLE_REVOKE_URL
+    assert post.call_args.kwargs["data"] == {"token": "refresh-value"}
+    assert "DELETE FROM gmail_connections" in delete_cursor.execute.call_args.args[0]
+
+
+def test_disconnect_is_a_noop_without_a_connection():
+    read_ctx, _ = _fake_db(None)
+
+    with (
+        patch("app.modules.gmail.service.get_db_connection", return_value=read_ctx),
+        patch.object(gmail_oauth_service._client, "post") as post,
+    ):
+        gmail_oauth_service.disconnect(USER_ID)
+
+    post.assert_not_called()
+
+
+def test_disconnect_keeps_connection_when_google_is_unreachable():
+    read_ctx, _ = _fake_db(("encrypted-refresh", None))
+
+    with (
+        patch(
+            "app.modules.gmail.service.get_db_connection",
+            return_value=read_ctx,
+        ) as get_conn,
+        patch("app.modules.gmail.service.decrypt_token", return_value="refresh-value"),
+        patch.object(
+            gmail_oauth_service._client,
+            "post",
+            side_effect=httpx.ConnectError("unreachable"),
+        ),
+        pytest.raises(GmailProviderError),
+    ):
+        gmail_oauth_service.disconnect(USER_ID)
+
+    # Only the read connection was opened; the delete never ran.
+    assert get_conn.call_count == 1
 
 
 # --- routes ------------------------------------------------------------------
@@ -426,6 +482,30 @@ def test_status_requires_authentication(service):
     response = _client().get("/api/v1/gmail/status")
 
     assert response.status_code in (401, 403)
+
+
+def test_disconnect_requires_authentication(service):
+    app.dependency_overrides.pop(require_auth, None)
+
+    response = _client().delete("/api/v1/gmail/connection")
+
+    assert response.status_code in (401, 403)
+    service.disconnect.assert_not_called()
+
+
+def test_disconnect_returns_204(service):
+    response = _client().delete("/api/v1/gmail/connection")
+
+    assert response.status_code == 204
+    service.disconnect.assert_called_once_with(USER_ID)
+
+
+def test_disconnect_maps_google_failure_to_502(service):
+    service.disconnect.side_effect = GmailProviderError("Google unreachable")
+
+    response = _client().delete("/api/v1/gmail/connection")
+
+    assert response.status_code == 502
 
 
 def test_status_returns_connection_state(service):

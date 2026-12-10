@@ -11,11 +11,12 @@ import httpx
 import jwt
 
 from app.core.config import settings
-from app.core.crypto import decrypt_token, encrypt_token
+from app.core.crypto import TokenEncryptionError, decrypt_token, encrypt_token
 from app.core.database import get_db_connection
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 
 # Signed state tokens are short-lived: they only need to survive the consent
@@ -46,6 +47,10 @@ _MARK_REVOKED = """
 UPDATE gmail_connections
 SET revoked_at = COALESCE(revoked_at, now()), updated_at = now()
 WHERE user_id = %s
+"""
+
+_DELETE_CONNECTION = """
+DELETE FROM gmail_connections WHERE user_id = %s
 """
 
 
@@ -189,6 +194,39 @@ class GmailOAuthService:
         """Flag the connection so the UI can ask the user to reconnect."""
         with get_db_connection() as conn, conn.cursor() as cur:
             cur.execute(_MARK_REVOKED, (user_id,))
+            conn.commit()
+
+    def disconnect(self, user_id: str) -> None:
+        """Revoke the stored refresh token at Google, then delete the connection.
+
+        Deleting the local row is what actually removes Northline's access; the
+        Google revoke call is best effort and only aborts the request when Google
+        is unreachable, so the user can retry without losing the stored token.
+        """
+
+        with get_db_connection() as conn, conn.cursor() as cur:
+            cur.execute(_SELECT_REFRESH_TOKEN, (user_id,))
+            row = cur.fetchone()
+
+        if row is None:
+            return
+
+        try:
+            refresh_token = decrypt_token(row[0])
+        except TokenEncryptionError:
+            # Undecryptable ciphertext is unusable; drop the row below.
+            refresh_token = None
+
+        if refresh_token:
+            try:
+                self._client.post(GOOGLE_REVOKE_URL, data={"token": refresh_token})
+            except httpx.HTTPError as e:
+                raise GmailProviderError(
+                    "Could not reach Google to revoke the Gmail connection"
+                ) from e
+
+        with get_db_connection() as conn, conn.cursor() as cur:
+            cur.execute(_DELETE_CONNECTION, (user_id,))
             conn.commit()
 
     def _require_config(self) -> tuple[str, str, str]:

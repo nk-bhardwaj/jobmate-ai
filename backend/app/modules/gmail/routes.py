@@ -92,6 +92,18 @@ async def gmail_status(
     return GmailConnectionStatus(**service.get_status(user_id))
 
 
+@router.delete("/connection", status_code=status.HTTP_204_NO_CONTENT)
+async def disconnect_gmail(
+    user_id: str = Depends(_get_require_auth()),
+    service: GmailOAuthService = Depends(_get_service),
+):
+    """Revoke the caller's Gmail credentials and remove the connection."""
+    try:
+        service.disconnect(user_id)
+    except GmailProviderError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e)) from e
+
+
 @router.post(
     "/sync",
     response_model=GmailSyncRunResponse,
