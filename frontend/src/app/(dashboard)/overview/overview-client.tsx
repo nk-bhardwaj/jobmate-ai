@@ -20,6 +20,7 @@ import {
 import { StatsSection } from "../../../components/overview/stats-section";
 import { ApplicationsSection } from "../../../components/overview/applications-section";
 import type { UserStats } from "../../../components/overview/stats-types";
+import { ProcessingTracker } from "../../../components/resumes/processing-tracker";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { HowItWorks } from "../../../components/overview/how-it-works";
 import type { ApplicationList } from "../../../components/applications/types";
@@ -37,6 +38,7 @@ export default function OverviewPage() {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [trackingResumeId, setTrackingResumeId] = useState<string | null>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -104,6 +106,7 @@ export default function OverviewPage() {
       const created = await uploadResumeFile(file);
       setResumes((prev) => (prev ? [created, ...prev] : [created]));
       setResumesError(false);
+      setTrackingResumeId(created.id);
       setUploadSuccess(true);
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
@@ -123,6 +126,7 @@ export default function OverviewPage() {
   const hasResumes = resumes !== null && resumes.length > 0;
   const feedJobs = jobs.filter((job) => !appliedJobIds.has(job.id));
   const hasRecommendations = feedJobs.length > 0;
+  const trackingResume = resumes?.find((resume) => resume.id === trackingResumeId) ?? null;
 
   return (
     <div className="flex w-full flex-col gap-8 md:gap-12">
@@ -142,6 +146,10 @@ export default function OverviewPage() {
           e.target.value = "";
         }}
       />
+
+      {/* Right after upload this is the focus; when discovery finishes it shows the new matches. */}
+      {trackingResume && <ProcessingTracker resume={trackingResume} />}
+
       {uploadError && (
         <p
           role="alert"
@@ -153,13 +161,18 @@ export default function OverviewPage() {
       )}
       {uploadSuccess && (
         <p
-          role="alert"
+          role="status"
           className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-xs text-teal-700"
         >
           <CheckCircle size={14} className="shrink-0" aria-hidden="true" />
-          Resume uploaded — parsing started. You can track its status below.
+          Resume uploaded — processing has started above.
         </p>
       )}
+
+      {hasRecommendations && <RecommendedSection jobs={feedJobs} />}
+
+      {stats && <StatsSection stats={stats} />}
+      {stats && <ApplicationsSection stats={stats.applications} />}
 
       <ResumeSection
         resumes={resumes}
@@ -170,11 +183,6 @@ export default function OverviewPage() {
         onUploadClick={() => uploadInputRef.current?.click()}
         uploading={uploading}
       />
-
-      {hasRecommendations && <RecommendedSection jobs={feedJobs} />}
-
-      {stats && <StatsSection stats={stats} />}
-      {stats && <ApplicationsSection stats={stats.applications} />}
 
       {resumes !== null && !resumesError && !hasResumes && <HowItWorks />}
 

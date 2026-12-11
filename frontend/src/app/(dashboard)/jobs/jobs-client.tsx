@@ -20,6 +20,7 @@ export default function JobsClient() {
   const [applicationStatuses, setApplicationStatuses] = useState<Map<string, ApplicationStatus>>(
     new Map(),
   );
+  const [applicationsLoaded, setApplicationsLoaded] = useState(false);
   const [savingJobId, setSavingJobId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -86,6 +87,7 @@ export default function JobsClient() {
           new Map(applicationsResult.value.items.map((item) => [item.job.id, item.status])),
         );
       }
+      setApplicationsLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -130,7 +132,7 @@ export default function JobsClient() {
         </p>
       </header>
 
-      <DiscoveryPanel resumeId={resumeId} stats={stats} onComplete={handleDiscoveryComplete} />
+      {applicationsLoaded && <DiscoveryPanel resumeId={resumeId} stats={stats} onComplete={handleDiscoveryComplete} />}
 
       {actionError && (
         <p
@@ -163,7 +165,7 @@ export default function JobsClient() {
         </div>
       )}
 
-      {jobs === null && !jobsError && (
+      {(jobs === null || !applicationsLoaded) && !jobsError && (
         <div className="card-elevated p-6">
           <div className="h-5 w-40 animate-pulse rounded-lg bg-slate-100" />
           <div className="mt-5 flex flex-col gap-3">
@@ -174,7 +176,7 @@ export default function JobsClient() {
         </div>
       )}
 
-      {jobs !== null && !jobsError && (
+      {jobs !== null && !jobsError && applicationsLoaded && (
         <>
           {(() => {
             const feedJobs = jobs.filter(

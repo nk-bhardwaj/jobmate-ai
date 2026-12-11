@@ -8,6 +8,7 @@ import type { ResumeSummary } from "../../../components/resumes/resume-meta";
 import { ResumeList } from "../../../components/resumes/resume-list";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { UploadCard } from "../../../components/resumes/upload-card";
+import { ProcessingTracker } from "../../../components/resumes/processing-tracker";
 
 const POLL_MS = 3000;
 const ACTIVE_STATUSES = new Set(["PENDING", "PROCESSING"]);
@@ -20,6 +21,7 @@ export default function ResumesClient() {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
+  const [trackingResumeId, setTrackingResumeId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -51,6 +53,7 @@ export default function ResumesClient() {
       const created = await uploadResumeFile(file, description);
       setResumes((prev) => (prev ? [created, ...prev] : [created]));
       setUploadOpen(false);
+      setTrackingResumeId(created.id);
       return null;
     } catch (error) {
       return error instanceof Error ? error.message : "Upload failed. Please try again.";
@@ -99,6 +102,7 @@ export default function ResumesClient() {
 
   const hasResumes = resumes !== null && resumes.length > 0;
   const showUpload = uploadOpen || (resumes !== null && resumes.length === 0);
+  const trackingResume = resumes?.find((resume) => resume.id === trackingResumeId) ?? null;
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -124,6 +128,8 @@ export default function ResumesClient() {
       </header>
 
       {showUpload && <UploadCard onUpload={uploadResume} />}
+
+      {trackingResume && <ProcessingTracker resume={trackingResume} onReady={load} />}
 
       {error && (
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-5">

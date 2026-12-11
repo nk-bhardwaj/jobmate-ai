@@ -67,7 +67,7 @@ export function UploadCard({
       setError(message);
       return;
     }
-    setSuccess("Resume uploaded — parsing started. You can track its status below.");
+    setSuccess("Resume uploaded — processing has started above.");
     setDescription("");
     setFile(null);
     if (inputRef.current) inputRef.current.value = "";
