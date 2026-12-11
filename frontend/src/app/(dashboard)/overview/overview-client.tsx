@@ -22,6 +22,7 @@ import { StatsSection } from "../../../components/overview/stats-section";
 import { ApplicationsSection } from "../../../components/overview/applications-section";
 import type { UserStats } from "../../../components/overview/stats-types";
 import { ProcessingTracker } from "../../../components/resumes/processing-tracker";
+import { GmailPrompt } from "../../../components/overview/gmail-prompt";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { HowItWorks } from "../../../components/overview/how-it-works";
 import type { ApplicationList } from "../../../components/applications/types";
@@ -178,6 +179,8 @@ export default function OverviewPage() {
       />
 
       <StatusBanner message={statusMessage} onOpenTracker={() => router.push("/applications")} />
+
+      {!trackingResume && <GmailPrompt />}
 
       {/* Right after upload this is the focus; when discovery finishes it shows the new matches. */}
       {trackingResume && <ProcessingTracker resume={trackingResume} />}
