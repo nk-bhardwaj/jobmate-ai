@@ -204,28 +204,39 @@ export default function OverviewPage() {
         </p>
       )}
 
-      <ResumeSection
-        resumes={resumes}
-        error={resumesError}
-        openingId={openingId}
-        viewError={viewError}
-        onView={openResume}
-        onUploadClick={() => uploadInputRef.current?.click()}
-        uploading={uploading}
-      />
-
-      {hasRecommendations && (
-        <RecommendedSection
-          jobs={feedJobs}
-          appliedJobIds={appliedJobIds}
-          onSave={async (job) => {
-            await apiRequest(`/api/v1/applications/jobs/${job.id}`, { method: "POST" });
-          }}
-          onSaved={(job) => {
-            setAppliedJobIds((prev) => new Set(prev).add(job.id));
-            setStatusMessage(`“${job.title}” saved to your tracker.`);
-          }}
-          onError={setStatusMessage}
+      {hasRecommendations ? (
+        <>
+          <RecommendedSection
+            jobs={feedJobs}
+            appliedJobIds={appliedJobIds}
+            onSave={async (job) => {
+              await apiRequest(`/api/v1/applications/jobs/${job.id}`, { method: "POST" });
+            }}
+            onSaved={(job) => {
+              setAppliedJobIds((prev) => new Set(prev).add(job.id));
+              setStatusMessage(`“${job.title}” saved to your tracker.`);
+            }}
+            onError={setStatusMessage}
+          />
+          <ResumeSection
+            resumes={resumes}
+            error={resumesError}
+            openingId={openingId}
+            viewError={viewError}
+            onView={openResume}
+            onUploadClick={() => uploadInputRef.current?.click()}
+            uploading={uploading}
+          />
+        </>
+      ) : (
+        <ResumeSection
+          resumes={resumes}
+          error={resumesError}
+          openingId={openingId}
+          viewError={viewError}
+          onView={openResume}
+          onUploadClick={() => uploadInputRef.current?.click()}
+          uploading={uploading}
         />
       )}
       {hasTracked && !hasRecommendations && (
