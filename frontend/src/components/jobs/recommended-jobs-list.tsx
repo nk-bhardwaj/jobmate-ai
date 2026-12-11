@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { RecommendedJob } from "./types";
 import { CompanyLogo } from "./company-logo";
-import { ApplicationStatusBadge } from "../applications/status-badge";
 import type { ApplicationStatus } from "../applications/types";
 
 export function RecommendedJobsList({
@@ -42,7 +41,7 @@ export function RecommendedJobsList({
           <span className="font-mono text-xs text-slate-500">{total}</span>
         </div>
         <p className="text-xs text-slate-500">
-          Showing {jobs.length} of {total}
+          Showing {jobs.length} of {total} · saved jobs stay listed as “In tracker”
         </p>
       </div>
 
@@ -75,26 +74,21 @@ export function RecommendedJobsList({
                   </span>
                 </Link>
 
-                {status && <ApplicationStatusBadge status={status} />}
-
-                <button
-                  type="button"
-                  onClick={() => onSave(job)}
-                  disabled={savingJobId === job.id}
-                  className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {savingJobId === job.id ? "Saving…" : "Save"}
-                </button>
-
-                <a
-                  href={job.application_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-teal-800"
-                >
-                  Apply
-                  <ExternalLink size={13} aria-hidden="true" />
-                </a>
+                {status ? (
+                  <Link href="/applications" className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100">
+                    In tracker
+                    <ArrowRight size={12} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onSave(job)}
+                    disabled={savingJobId === job.id}
+                    className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {savingJobId === job.id ? "Saving…" : "Save"}
+                  </button>
+                )}
               </div>
             </li>
           );

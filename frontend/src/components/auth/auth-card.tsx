@@ -57,7 +57,6 @@ export function AuthCard({ initialMode }: { initialMode: AuthMode }) {
       try {
         await register(name, email, password);
         setSubmitting(false);
-        setSuccess("Account created — redirecting to sign in…");
         setMode("login");
         redirectRef.current = window.setTimeout(() => router.replace("/login"), 1200);
       } catch (err) {

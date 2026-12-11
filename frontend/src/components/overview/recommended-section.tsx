@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, MapPin } from "lucide-react";
+import { ArrowRight, Building2, Check, MapPin } from "lucide-react";
+import { ApiError } from "../../lib/api/client";
 import { CompanyLogo } from "../jobs/company-logo";
 
 export interface RecommendedJob {
@@ -44,8 +48,38 @@ function ScoreRing({ score, strokeClass }: { score: number; strokeClass: string 
   );
 }
 
-export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
+export function RecommendedSection({
+  jobs,
+  appliedJobIds,
+  onSave,
+  onSaved,
+  onError,
+}: {
+  jobs: RecommendedJob[];
+  appliedJobIds: Set<string>;
+  /** Persist the job. Rejecting with a 409 is treated as already saved. */
+  onSave: (job: RecommendedJob) => Promise<void>;
+  onSaved: (job: RecommendedJob) => void;
+  onError: (message: string) => void;
+}) {
+  const [savingId, setSavingId] = useState<string | null>(null);
+
   if (jobs.length === 0) return null;
+
+  async function save(job: RecommendedJob) {
+    setSavingId(job.id);
+    try {
+      await onSave(job);
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 409)) {
+        onError(error instanceof ApiError ? error.message : "Couldn't save this job.");
+        setSavingId(null);
+        return;
+      }
+    }
+    setSavingId(null);
+    onSaved(job);
+  }
 
   return (
     <section aria-labelledby="recommended-heading" className="flex flex-col gap-2">
@@ -70,46 +104,64 @@ export function RecommendedSection({ jobs }: { jobs: RecommendedJob[] }) {
         {jobs.map((job) => {
           const score = Math.max(0, Math.min(100, Math.round(job.match.relevance_score)));
           const tier = scoreTier(score);
+          const saved = appliedJobIds.has(job.id);
 
           return (
             <li key={job.id}>
-              <Link
-                href={`/jobs/${job.id}`}
-                className="flex items-center justify-between gap-4 py-3.5 transition-colors duration-150 hover:bg-slate-50/60"
-              >
-                <div className="flex min-w-0 items-center gap-3">
+              <div className="flex items-center gap-2 py-3.5">
+                <Link
+                  href={`/jobs/${job.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-3 transition-colors duration-150 hover:opacity-90"
+                >
                   <CompanyLogo
                     company={job.company}
                     fallback={job.title}
                     applicationUrl={job.application_url}
                   />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-black">{job.title}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-800">
-                    {job.company && (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <Building2 size={12} className="text-slate-500" aria-hidden="true" />
-                        {job.company}
-                      </span>
-                    )}
-                    {job.location && (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <MapPin size={12} className="text-slate-500" aria-hidden="true" />
-                        {job.location}
-                      </span>
-                    )}
-                    {!job.company && !job.location && <span>—</span>}
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-800">
+                      {job.company && (
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <Building2 size={12} className="text-slate-500" aria-hidden="true" />
+                          {job.company}
+                        </span>
+                      )}
+                      {job.location && (
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <MapPin size={12} className="text-slate-500" aria-hidden="true" />
+                          {job.location}
+                        </span>
+                      )}
+                      {!job.company && !job.location && <span>—</span>}
+                    </div>
                   </div>
-                </div>
-                </div>
 
-                <div className="flex shrink-0 items-center gap-3">
                   <span className={`hidden text-xs font-medium sm:inline ${tier.textClass}`}>
                     {tier.label}
                   </span>
                   <ScoreRing score={score} strokeClass={tier.strokeClass} />
-                </div>
-              </Link>
+                </Link>
+
+                {saved ? (
+                  <Link
+                    href="/applications"
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                  >
+                    <Check size={13} aria-hidden="true" />
+                    In tracker
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => save(job)}
+                    disabled={savingId === job.id}
+                    className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {savingId === job.id ? "Saving…" : "Save"}
+                  </button>
+                )}
+              </div>
             </li>
           );
         })}

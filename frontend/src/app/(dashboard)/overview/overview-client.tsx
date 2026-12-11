@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle } from "lucide-react";
 import { apiRequest } from "../../../lib/api/client";
 import {
@@ -25,8 +26,35 @@ import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { HowItWorks } from "../../../components/overview/how-it-works";
 import type { ApplicationList } from "../../../components/applications/types";
 
+function StatusBanner({
+  message,
+  onOpenTracker,
+}: {
+  message: string | null;
+  onOpenTracker: () => void;
+}) {
+  if (!message) return null;
+  return (
+    <p
+      role="status"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-xs text-teal-800"
+    >
+      <CheckCircle size={14} className="shrink-0" aria-hidden="true" />
+      {message}
+      <button
+        type="button"
+        onClick={onOpenTracker}
+        className="font-semibold underline underline-offset-2 hover:text-teal-950"
+      >
+        Open tracker
+      </button>
+    </p>
+  );
+}
+
 export default function OverviewPage() {
   const { user, isLoading } = useAuth();
+  const router = useRouter();
   const [resumes, setResumes] = useState<ResumeSummary[] | null>(null);
   const [resumesError, setResumesError] = useState(false);
   const [jobs, setJobs] = useState<RecommendedJob[]>([]);
@@ -39,6 +67,7 @@ export default function OverviewPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [trackingResumeId, setTrackingResumeId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -124,8 +153,9 @@ export default function OverviewPage() {
   }
 
   const hasResumes = resumes !== null && resumes.length > 0;
-  const feedJobs = jobs.filter((job) => !appliedJobIds.has(job.id));
+  const feedJobs = jobs;
   const hasRecommendations = feedJobs.length > 0;
+  const hasTracked = feedJobs.some((job) => appliedJobIds.has(job.id));
   const trackingResume = resumes?.find((resume) => resume.id === trackingResumeId) ?? null;
 
   return (
@@ -146,6 +176,8 @@ export default function OverviewPage() {
           e.target.value = "";
         }}
       />
+
+      <StatusBanner message={statusMessage} onOpenTracker={() => router.push("/applications")} />
 
       {/* Right after upload this is the focus; when discovery finishes it shows the new matches. */}
       {trackingResume && <ProcessingTracker resume={trackingResume} />}
@@ -169,11 +201,6 @@ export default function OverviewPage() {
         </p>
       )}
 
-      {hasRecommendations && <RecommendedSection jobs={feedJobs} />}
-
-      {stats && <StatsSection stats={stats} />}
-      {stats && <ApplicationsSection stats={stats.applications} />}
-
       <ResumeSection
         resumes={resumes}
         error={resumesError}
@@ -183,6 +210,29 @@ export default function OverviewPage() {
         onUploadClick={() => uploadInputRef.current?.click()}
         uploading={uploading}
       />
+
+      {hasRecommendations && (
+        <RecommendedSection
+          jobs={feedJobs}
+          appliedJobIds={appliedJobIds}
+          onSave={async (job) => {
+            await apiRequest(`/api/v1/applications/jobs/${job.id}`, { method: "POST" });
+          }}
+          onSaved={(job) => {
+            setAppliedJobIds((prev) => new Set(prev).add(job.id));
+            setStatusMessage(`“${job.title}” saved to your tracker.`);
+          }}
+          onError={setStatusMessage}
+        />
+      )}
+      {hasTracked && !hasRecommendations && (
+        <p className="text-sm text-slate-700">
+          All recommended jobs are in your tracker.
+        </p>
+      )}
+
+      {stats && <StatsSection stats={stats} />}
+      {stats && <ApplicationsSection stats={stats.applications} />}
 
       {resumes !== null && !resumesError && !hasResumes && <HowItWorks />}
 
