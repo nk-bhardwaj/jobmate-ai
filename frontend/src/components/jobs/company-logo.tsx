@@ -45,20 +45,24 @@ export function CompanyLogo({
   company,
   fallback,
   applicationUrl,
+  size = "md",
 }: {
   company: string | null;
   fallback: string;
   applicationUrl: string;
+  size?: "sm" | "md" | "lg";
 }) {
   const [failed, setFailed] = useState(false);
   const domain = guessDomain(applicationUrl, company);
   const initial = (company || fallback || "?").trim().charAt(0).toUpperCase();
+  const sizeClass =
+    size === "lg" ? "h-12 w-12" : size === "sm" ? "h-6 w-6" : "h-8 w-8";
 
   if (!domain || failed) {
     return (
       <span
         aria-hidden="true"
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600"
+        className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600`}
       >
         {initial}
       </span>
@@ -74,7 +78,7 @@ export function CompanyLogo({
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="h-8 w-8 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1"
+      className={`${sizeClass} shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1`}
     />
   );
 }

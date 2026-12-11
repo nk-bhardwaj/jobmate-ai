@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle } from "lucide-react";
-import { apiRequest } from "../../../lib/api/client";
+import { AlertCircle, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { ApiError, apiRequest } from "../../../lib/api/client";
 import type { DiscoveryStats, RecommendedJob } from "../../../components/jobs/types";
+import type { ApplicationList, ApplicationStatus } from "../../../components/applications/types";
 import { DiscoveryPanel } from "../../../components/jobs/discovery-panel";
 import { RecommendedJobsList } from "../../../components/jobs/recommended-jobs-list";
 
@@ -11,11 +13,15 @@ const RECOMMENDED_LIMIT = 20;
 
 export default function JobsClient() {
   const [jobs, setJobs] = useState<RecommendedJob[] | null>(null);
-  const [total, setTotal] = useState(0);
   const [visibleCount, setVisibleCount] = useState(5);
   const [jobsError, setJobsError] = useState(false);
   const [resumeId, setResumeId] = useState<string | null>(null);
   const [stats, setStats] = useState<DiscoveryStats | null>(null);
+  const [applicationStatuses, setApplicationStatuses] = useState<Map<string, ApplicationStatus>>(
+    new Map(),
+  );
+  const [savingJobId, setSavingJobId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const loadJobs = useCallback(async () => {
     try {
@@ -24,7 +30,6 @@ export default function JobsClient() {
         { method: "GET" },
       );
       setJobs(data.items);
-      setTotal(data.total);
       setVisibleCount(5);
       setJobsError(false);
     } catch {
@@ -43,6 +48,15 @@ export default function JobsClient() {
     }
   }, []);
 
+  const loadApplications = useCallback(async () => {
+    try {
+      const data = await apiRequest<ApplicationList>("/api/v1/applications", { method: "GET" });
+      setApplicationStatuses(new Map(data.items.map((item) => [item.job.id, item.status])));
+    } catch {
+      // supplementary — Save still works and reports its own errors
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     Promise.allSettled([
@@ -54,11 +68,11 @@ export default function JobsClient() {
         method: "GET",
       }),
       apiRequest<{ discovery: DiscoveryStats }>("/api/v1/stats", { method: "GET" }),
-    ]).then(([jobsResult, resumesResult, statsResult]) => {
+      apiRequest<ApplicationList>("/api/v1/applications", { method: "GET" }),
+    ]).then(([jobsResult, resumesResult, statsResult, applicationsResult]) => {
       if (cancelled) return;
       if (jobsResult.status === "fulfilled") {
         setJobs(jobsResult.value.items);
-        setTotal(jobsResult.value.total);
       } else {
         setJobsError(true);
       }
@@ -67,6 +81,11 @@ export default function JobsClient() {
         setResumeId(parsed?.id ?? null);
       }
       if (statsResult.status === "fulfilled") setStats(statsResult.value.discovery);
+      if (applicationsResult.status === "fulfilled") {
+        setApplicationStatuses(
+          new Map(applicationsResult.value.items.map((item) => [item.job.id, item.status])),
+        );
+      }
     });
     return () => {
       cancelled = true;
@@ -77,6 +96,29 @@ export default function JobsClient() {
     loadJobs();
     loadStats();
   }, [loadJobs, loadStats]);
+
+  async function saveJob(job: RecommendedJob) {
+    setSavingJobId(job.id);
+    setActionError(null);
+    try {
+      await apiRequest(`/api/v1/applications/jobs/${job.id}`, { method: "POST" });
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 409)) {
+        setActionError(error instanceof ApiError ? error.message : "Couldn't save this job.");
+        setSavingJobId(null);
+        return;
+      }
+    }
+    setSavingJobId(null);
+    setApplicationStatuses((prev) => {
+      // A 409 means it was already tracked; the tracker page shows the real status.
+      if (prev.has(job.id)) return prev;
+      const next = new Map(prev);
+      next.set(job.id, "SAVED");
+      return next;
+    });
+    loadApplications();
+  }
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -89,6 +131,16 @@ export default function JobsClient() {
       </header>
 
       <DiscoveryPanel resumeId={resumeId} stats={stats} onComplete={handleDiscoveryComplete} />
+
+      {actionError && (
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+        >
+          <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+          {actionError}
+        </p>
+      )}
 
       {jobsError && (
         <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-5">
@@ -124,16 +176,54 @@ export default function JobsClient() {
 
       {jobs !== null && !jobsError && (
         <>
-          <RecommendedJobsList jobs={jobs.slice(0, visibleCount)} total={total} />
-          {jobs.length > visibleCount && (
-            <button
-              type="button"
-              onClick={() => setVisibleCount((count) => count + 5)}
-              className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-slate-50 hover:text-black"
-            >
-              Show more jobs ({visibleCount} of {jobs.length})
-            </button>
-          )}
+          {(() => {
+            const feedJobs = jobs.filter(
+              (job) => !applicationStatuses.has(job.id)
+            );
+            if (feedJobs.length === 0) {
+              return (
+                <section className="card-elevated p-5">
+                  <div className="flex flex-col gap-1 border-y border-slate-100 py-6">
+                    <h2 className="text-lg leading-tight font-semibold tracking-tight text-black">
+                      All matches reviewed
+                    </h2>
+                    <p className="text-sm text-slate-800">
+                      You&apos;ve tracked every recommended role. New discovery runs will bring fresh matches.
+                    </p>
+                  </div>
+                </section>
+              );
+            }
+            return (
+              <>
+                <RecommendedJobsList
+                  jobs={feedJobs.slice(0, visibleCount)}
+                  total={feedJobs.length}
+                  savingJobId={savingJobId}
+                  applicationStatuses={applicationStatuses}
+                  onSave={saveJob}
+                />
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  {feedJobs.length > visibleCount && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((count) => count + 5)}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-slate-50 hover:text-black"
+                    >
+                      Show more jobs ({visibleCount} of {feedJobs.length})
+                    </button>
+                  )}
+                  <Link
+                    href="/applications"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-900"
+                  >
+                    Open application tracker
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+              </>
+            );
+          })()}
         </>
       )}
     </div>

@@ -1,22 +1,22 @@
-"use client";
-
 import Link from "next/link";
-import { Building2, ExternalLink, MapPin } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import type { RecommendedJob } from "./types";
 import { CompanyLogo } from "./company-logo";
-
-function scoreTier(score: number): { label: string; textClass: string } {
-  if (score >= 80) return { label: "Strong fit", textClass: "text-teal-700" };
-  if (score >= 60) return { label: "Good fit", textClass: "text-slate-700" };
-  return { label: "Fair fit", textClass: "text-slate-800" };
-}
+import { ApplicationStatusBadge } from "../applications/status-badge";
+import type { ApplicationStatus } from "../applications/types";
 
 export function RecommendedJobsList({
   jobs,
   total,
+  savingJobId = null,
+  applicationStatuses,
+  onSave,
 }: {
   jobs: RecommendedJob[];
   total: number;
+  savingJobId?: string | null;
+  applicationStatuses?: Map<string, ApplicationStatus>;
+  onSave: (job: RecommendedJob) => void;
 }) {
   if (jobs.length === 0) {
     return (
@@ -48,9 +48,7 @@ export function RecommendedJobsList({
 
       <ul className="divide-y divide-slate-100 border-y border-slate-100">
         {jobs.map((job) => {
-          const score = Math.max(0, Math.min(100, Math.round(job.match.relevance_score)));
-          const tier = scoreTier(score);
-
+          const status = applicationStatuses?.get(job.id);
           return (
             <li key={job.id}>
               <div className="flex items-center gap-2 py-3.5">
@@ -66,29 +64,27 @@ export function RecommendedJobsList({
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-black">{job.title}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-800">
-                      {job.company && (
-                        <span className="inline-flex items-center gap-1 truncate">
-                          <Building2 size={12} className="text-slate-500" aria-hidden="true" />
-                          {job.company}
-                        </span>
-                      )}
-                      {job.location && (
-                        <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin size={12} className="text-slate-500" aria-hidden="true" />
-                          {job.location}
-                        </span>
-                      )}
+                      {job.company && <span className="truncate">{job.company}</span>}
+                      {job.location && <span className="truncate">{job.location}</span>}
                       {!job.company && !job.location && <span>—</span>}
                     </div>
                   </div>
 
-                  <span className={`hidden shrink-0 text-xs font-medium sm:inline ${tier.textClass}`}>
-                    {tier.label}
-                  </span>
-                  <span className="w-10 shrink-0 text-right font-mono text-sm font-semibold text-black">
-                    {score}%
+                  <span className="hidden w-10 shrink-0 text-right font-mono text-sm font-semibold text-black sm:inline">
+                    {Math.max(0, Math.min(100, Math.round(job.match.relevance_score)))}%
                   </span>
                 </Link>
+
+                {status && <ApplicationStatusBadge status={status} />}
+
+                <button
+                  type="button"
+                  onClick={() => onSave(job)}
+                  disabled={savingJobId === job.id}
+                  className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {savingJobId === job.id ? "Saving…" : "Save"}
+                </button>
 
                 <a
                   href={job.application_url}

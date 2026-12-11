@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, CheckCircle } from "lucide-react";
 import { apiRequest } from "../../../lib/api/client";
 import {
   RESUME_ACCEPT,
@@ -17,9 +17,12 @@ import {
   RecommendedSection,
   type RecommendedJob,
 } from "../../../components/overview/recommended-section";
-import { StatsSection, type UserStats } from "../../../components/overview/stats-section";
+import { StatsSection } from "../../../components/overview/stats-section";
+import { ApplicationsSection } from "../../../components/overview/applications-section";
+import type { UserStats } from "../../../components/overview/stats-types";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { HowItWorks } from "../../../components/overview/how-it-works";
+import type { ApplicationList } from "../../../components/applications/types";
 
 export default function OverviewPage() {
   const { user, isLoading } = useAuth();
@@ -27,11 +30,13 @@ export default function OverviewPage() {
   const [resumesError, setResumesError] = useState(false);
   const [jobs, setJobs] = useState<RecommendedJob[]>([]);
   const [stats, setStats] = useState<UserStats | null>(null);
+  const [appliedJobIds, setAppliedJobIds] = useState<Set<string>>(new Set());
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [viewError, setViewError] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
   const uploadInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -42,7 +47,8 @@ export default function OverviewPage() {
         method: "GET",
       }),
       apiRequest<UserStats>("/api/v1/stats", { method: "GET" }),
-    ]).then(([resumeResult, jobResult, statsResult]) => {
+      apiRequest<ApplicationList>("/api/v1/applications", { method: "GET" }),
+    ]).then(([resumeResult, jobResult, statsResult, applicationResult]) => {
       if (cancelled) return;
       if (resumeResult.status === "fulfilled") {
         setResumes(resumeResult.value.resumes);
@@ -54,6 +60,9 @@ export default function OverviewPage() {
         setJobs(jobResult.value.items);
       }
       if (statsResult.status === "fulfilled") setStats(statsResult.value);
+      if (applicationResult.status === "fulfilled") {
+        setAppliedJobIds(new Set(applicationResult.value.items.map((item) => item.job.id)));
+      }
     });
     return () => {
       cancelled = true;
@@ -90,14 +99,17 @@ export default function OverviewPage() {
     }
     setUploading(true);
     setUploadError(null);
+    setUploadSuccess(false);
     try {
       const created = await uploadResumeFile(file);
       setResumes((prev) => (prev ? [created, ...prev] : [created]));
       setResumesError(false);
+      setUploadSuccess(true);
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
     } finally {
       setUploading(false);
+      setTimeout(() => setUploadSuccess(false), 4000);
     }
   }
 
@@ -109,7 +121,8 @@ export default function OverviewPage() {
   }
 
   const hasResumes = resumes !== null && resumes.length > 0;
-  const hasRecommendations = jobs.length > 0;
+  const feedJobs = jobs.filter((job) => !appliedJobIds.has(job.id));
+  const hasRecommendations = feedJobs.length > 0;
 
   return (
     <div className="flex w-full flex-col gap-8 md:gap-12">
@@ -138,10 +151,15 @@ export default function OverviewPage() {
           {uploadError}
         </p>
       )}
-
-      {hasRecommendations && <RecommendedSection jobs={jobs} />}
-
-      {stats && <StatsSection stats={stats} />}
+      {uploadSuccess && (
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-xs text-teal-700"
+        >
+          <CheckCircle size={14} className="shrink-0" aria-hidden="true" />
+          Resume uploaded — parsing started. You can track its status below.
+        </p>
+      )}
 
       <ResumeSection
         resumes={resumes}
@@ -152,6 +170,11 @@ export default function OverviewPage() {
         onUploadClick={() => uploadInputRef.current?.click()}
         uploading={uploading}
       />
+
+      {hasRecommendations && <RecommendedSection jobs={feedJobs} />}
+
+      {stats && <StatsSection stats={stats} />}
+      {stats && <ApplicationsSection stats={stats.applications} />}
 
       {resumes !== null && !resumesError && !hasResumes && <HowItWorks />}
 

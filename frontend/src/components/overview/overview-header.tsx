@@ -17,10 +17,6 @@ export function OverviewHeader({
         <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black sm:text-3xl">
           Welcome back{name ? `, ${name}` : ""}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-800">
-          Northline continuously parses your resume dossier and evaluates verified opportunities
-          matched to your actual experience.
-        </p>
       </div>
 
       {showUpload && (

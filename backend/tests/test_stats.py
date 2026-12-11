@@ -230,7 +230,7 @@ def test_get_user_stats_empty_user_has_zero_counters():
         0,
         0,
         None,
-        0,    b
+        0,
         0,
         0,
         None,

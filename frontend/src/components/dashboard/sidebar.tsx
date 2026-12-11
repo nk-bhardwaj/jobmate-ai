@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import {
-  Activity,
-  Bookmark,
   Briefcase,
+  ClipboardList,
   FileText,
   LayoutDashboard,
   Settings,
@@ -24,8 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard, group: "Workspace" },
   { href: "/jobs", label: "Jobs", icon: Briefcase, group: "Workspace" },
   { href: "/resumes", label: "My Resumes", icon: FileText, group: "Dossiers" },
-  { href: "/saved-jobs", label: "Saved Jobs", icon: Bookmark, group: "Dossiers" },
-  { href: "/activity", label: "Activity", icon: Activity, group: "System" },
+  { href: "/applications", label: "Applications", icon: ClipboardList, group: "Dossiers" },
   { href: "/settings", label: "Settings", icon: Settings, group: "System" },
 ];
 
