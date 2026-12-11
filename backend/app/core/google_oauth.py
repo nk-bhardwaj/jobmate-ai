@@ -57,7 +57,13 @@ class GoogleOAuth:
         return client_id, client_secret, redirect_uri
 
     def authorization_url(
-        self, user_id: str, *, scope: str, redirect_uri: str, purpose: str
+        self,
+        user_id: str,
+        *,
+        scope: str,
+        redirect_uri: str,
+        purpose: str,
+        extra_params: dict[str, str] | None = None,
     ) -> str:
         client_id, _, _ = self.require_config()
         params = {
@@ -69,6 +75,8 @@ class GoogleOAuth:
             "prompt": "consent",
             "state": self.create_state(user_id, purpose),
         }
+        if extra_params:
+            params.update(extra_params)
         return f"{GOOGLE_AUTH_URL}?{urlencode(params)}"
 
     def create_state(self, user_id: str, purpose: str) -> str:

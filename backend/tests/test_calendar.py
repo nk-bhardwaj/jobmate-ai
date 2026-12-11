@@ -29,6 +29,7 @@ from app.modules.calendar.service import (
     STATE_PURPOSE,
     CalendarAuthorizationRevokedError,
     CalendarNotConnectedError,
+    CalendarOAuthError,
     CalendarOAuthService,
 )
 
@@ -115,12 +116,45 @@ def calendar_settings(monkeypatch):
 
 
 def test_authorization_url_requests_calendar_events_scope():
-    url = CalendarOAuthService().build_authorization_url(USER_ID)
+    with patch(
+        "app.modules.calendar.service.get_db_connection",
+        return_value=_FakeConn(_FakeCursor([None])),
+    ):
+        url = CalendarOAuthService().build_authorization_url(USER_ID)
 
     assert "calendar.events" in url
     assert "access_type=offline" in url
+    assert "include_granted_scopes=true" in url
     assert "prompt=consent" in url
     assert "%2Fapi%2Fv1%2Fcalendar%2Fcallback" in url
+
+
+def test_connect_reuses_existing_gmail_grant():
+    cursor = _FakeCursor([("cipher", None)])
+
+    with (
+        patch(
+            "app.modules.calendar.service.get_db_connection",
+            return_value=_FakeConn(cursor),
+        ),
+        patch("app.modules.calendar.service.decrypt_token", return_value="gmail-refresh"),
+    ):
+        params = CalendarOAuthService()._grant_params(USER_ID)
+
+    assert params == {"include_granted_scopes": "true", "refresh_token": "gmail-refresh"}
+
+
+def test_complete_connection_rejects_missing_calendar_scope():
+    service = CalendarOAuthService()
+    service._oauth = MagicMock()
+    service._oauth.decode_state.return_value = USER_ID
+    service._oauth.exchange_code.return_value = {
+        "refresh_token": "r",
+        "scope": "https://www.googleapis.com/auth/gmail.readonly",
+    }
+
+    with pytest.raises(CalendarOAuthError, match="not granted"):
+        service.complete_connection(state="s", code="c")
 
 
 def test_state_is_bound_to_calendar_purpose():
