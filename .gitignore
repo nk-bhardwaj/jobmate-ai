@@ -9,6 +9,8 @@ htmlcov/
 celerybeat-schedule
 
 # Environment variables
+.env
+.env.*
 !.env.example
 
 # Next.js
@@ -18,6 +20,7 @@ out/
 .vercel/
 
 # IDE
+.vscode/
 .idea/
 opencode.json
 
@@ -27,4 +30,3 @@ Thumbs.db
 
 # Celery Beat local schedule state
 celerybeat-schedule*
-config.bat
