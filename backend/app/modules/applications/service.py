@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.core.database import get_db_connection
+from app.modules.applications.cover_letter import generate_cover_letter
 from app.modules.applications.schemas import ApplicationStatus
 
 _COLUMNS = (
@@ -162,6 +163,113 @@ class ApplicationService:
 
         if not deleted:
             raise ApplicationNotFoundError("Application not found")
+
+    # --- cover letters ---------------------------------------------------
+
+    def _owned_application_job(self, user_id: str, application_id: str, cur) -> tuple | None:
+        cur.execute(
+            """
+            SELECT j.title, j.company, j.location, j.employment_type, j.description
+            FROM applications a
+            JOIN jobs j ON j.id = a.job_id
+            WHERE a.id = %s AND a.user_id = %s
+            """,
+            (application_id, user_id),
+        )
+        return cur.fetchone()
+
+    def _cover_letter_dict(self, application_id: str, row) -> dict:
+        return {
+            "application_id": str(application_id),
+            "content": row[0],
+            "generated_at": row[1],
+            "edited_at": row[2],
+            "updated_at": row[3],
+        }
+
+    def get_cover_letter(self, user_id: str, application_id: str) -> dict | None:
+        with get_db_connection() as conn, conn.cursor() as cur:
+            if self._owned_application_job(user_id, application_id, cur) is None:
+                raise ApplicationNotFoundError("Application not found")
+            cur.execute(
+                """
+                SELECT content, generated_at, edited_at, updated_at
+                FROM cover_letters WHERE application_id = %s
+                """,
+                (application_id,),
+            )
+            row = cur.fetchone()
+
+        return None if row is None else self._cover_letter_dict(application_id, row)
+
+    def save_cover_letter(self, user_id: str, application_id: str, content: str) -> dict:
+        """Upsert the user's edited draft, keeping the original generated time."""
+        with get_db_connection() as conn, conn.cursor() as cur:
+            if self._owned_application_job(user_id, application_id, cur) is None:
+                raise ApplicationNotFoundError("Application not found")
+            cur.execute(
+                """
+                INSERT INTO cover_letters (application_id, content, edited_at)
+                VALUES (%s, %s, now())
+                ON CONFLICT (application_id) DO UPDATE
+                SET content = EXCLUDED.content, edited_at = now(), updated_at = now()
+                """,
+                (application_id, content),
+            )
+            conn.commit()
+
+        saved = self.get_cover_letter(user_id, application_id)
+        assert saved is not None  # just upserted
+        return saved
+
+    def generate_cover_letter(self, user_id: str, application_id: str) -> dict:
+        """Generate and store a fresh cover letter, overwriting any draft."""
+        with get_db_connection() as conn, conn.cursor() as cur:
+            job_row = self._owned_application_job(user_id, application_id, cur)
+            cur.execute(
+                """
+                SELECT parsed_data
+                FROM resumes
+                WHERE user_id = %s AND parse_status = 'COMPLETED' AND parsed_data IS NOT NULL
+                ORDER BY created_at DESC
+                LIMIT 1
+                """,
+                (user_id,),
+            )
+            resume_row = cur.fetchone()
+
+        if job_row is None:
+            raise ApplicationNotFoundError("Application not found")
+        if resume_row is None:
+            raise ValueError("Upload and parse a resume before generating a cover letter")
+
+        job = {
+            "title": job_row[0],
+            "company": job_row[1],
+            "location": job_row[2],
+            "employment_type": job_row[3],
+            "description": job_row[4],
+        }
+        content = generate_cover_letter(resume_data=resume_row[0], job=job)
+
+        with get_db_connection() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO cover_letters (application_id, content, generated_at)
+                VALUES (%s, %s, now())
+                ON CONFLICT (application_id) DO UPDATE
+                SET content = EXCLUDED.content,
+                    generated_at = now(),
+                    edited_at = NULL,
+                    updated_at = now()
+                """,
+                (application_id, content),
+            )
+            conn.commit()
+
+        generated = self.get_cover_letter(user_id, application_id)
+        assert generated is not None
+        return generated
 
 
 application_service = ApplicationService()

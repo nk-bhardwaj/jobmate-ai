@@ -70,3 +70,17 @@ class ApplicationListResponse(BaseModel):
     items: list[ApplicationResponse]
     total: int
     stats: dict[str, int] = Field(default_factory=dict)
+
+
+class CoverLetterUpdate(BaseModel):
+    """The user's edited draft."""
+
+    content: str = Field(min_length=1, max_length=6_000)
+
+
+class CoverLetterResponse(BaseModel):
+    application_id: str
+    content: str
+    generated_at: datetime | None = None
+    edited_at: datetime | None = None
+    updated_at: datetime

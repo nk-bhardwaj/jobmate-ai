@@ -295,3 +295,139 @@ def test_delete_reports_missing_record():
 
     with _patch_db(cursor), pytest.raises(ApplicationNotFoundError):
         ApplicationService().delete_application(USER_ID, APP_ID)
+
+
+# --- cover letters -----------------------------------------------------------
+
+LETTER_ROW = ("Dear team,\n\nI build reliable APIs.", NOW, None, NOW)
+
+
+def _add_cover_letter_tests():
+    pass
+
+
+def test_generate_cover_letter_route_returns_draft(service):
+    service.generate_cover_letter.return_value = {
+        "application_id": APP_ID,
+        "content": "Dear team",
+        "generated_at": NOW,
+        "edited_at": None,
+        "updated_at": NOW,
+    }
+
+    response = _client().post(f"/api/v1/applications/{APP_ID}/cover-letter/generate")
+
+    assert response.status_code == 200
+    assert response.json()["content"] == "Dear team"
+    service.generate_cover_letter.assert_called_once_with(USER_ID, APP_ID)
+
+
+def test_generate_cover_letter_route_maps_ai_failure(service):
+    from app.ai.exceptions import AIRequestError
+
+    service.generate_cover_letter.side_effect = AIRequestError("groq down")
+
+    assert _client().post(f"/api/v1/applications/{APP_ID}/cover-letter/generate").status_code == 502
+
+
+def test_get_cover_letter_route_returns_404_when_not_owned(service):
+    service.get_cover_letter.side_effect = ApplicationNotFoundError("not found")
+
+    assert _client().get(f"/api/v1/applications/{APP_ID}/cover-letter").status_code == 404
+
+
+def test_get_cover_letter_route_returns_null_when_missing(service):
+    service.get_cover_letter.return_value = None
+
+    response = _client().get(f"/api/v1/applications/{APP_ID}/cover-letter")
+
+    assert response.status_code == 200
+    assert response.json() is None
+
+
+def test_save_cover_letter_route_saves_content(service):
+    service.save_cover_letter.return_value = {
+        "application_id": APP_ID,
+        "content": "Edited text",
+        "generated_at": NOW,
+        "edited_at": NOW,
+        "updated_at": NOW,
+    }
+
+    response = _client().put(
+        f"/api/v1/applications/{APP_ID}/cover-letter",
+        json={"content": "Edited text"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["content"] == "Edited text"
+    service.save_cover_letter.assert_called_once_with(USER_ID, APP_ID, "Edited text")
+
+
+def test_save_cover_letter_rejects_empty_content(service):
+    response = _client().put(f"/api/v1/applications/{APP_ID}/cover-letter", json={"content": ""})
+
+    assert response.status_code == 422
+    service.save_cover_letter.assert_not_called()
+
+
+def test_get_cover_letter_scopes_to_the_user():
+    cursor = _FakeCursor([(JOB_ID,), LETTER_ROW])
+
+    with _patch_db(cursor):
+        result = ApplicationService().get_cover_letter(USER_ID, APP_ID)
+
+    ownership_sql, ownership_params = cursor.executed[0]
+    assert "a.user_id = %s" in ownership_sql
+    assert ownership_params == (APP_ID, USER_ID)
+    assert result is not None
+    assert result["content"].startswith("Dear team")
+
+
+def test_generate_uses_only_owned_job_and_parsed_resume():
+    cursor = _FakeCursor(
+        [
+            ("Backend Engineer", "Acme", None, "full_time", "Build APIs"),
+            ({"skills": ["Python"]},),
+            None,
+        ]
+    )
+
+    with (
+        _patch_db(cursor),
+        patch(
+            "app.modules.applications.service.generate_cover_letter",
+            return_value="Dear team",
+        ) as generate,
+        patch.object(
+            ApplicationService,
+            "get_cover_letter",
+            return_value={"content": "Dear team"},
+        ),
+    ):
+        ApplicationService().generate_cover_letter(USER_ID, APP_ID)
+
+    job = generate.call_args.kwargs["job"]
+    assert job["title"] == "Backend Engineer"
+    assert generate.call_args.kwargs["resume_data"] == {"skills": ["Python"]}
+    assert "parse_status = 'COMPLETED'" in cursor.executed[1][0]
+
+
+def test_generate_requires_a_parsed_resume():
+    cursor = _FakeCursor([("Backend Engineer", "Acme", None, "full_time", None), None])
+
+    with _patch_db(cursor), pytest.raises(ValueError, match="parse a resume"):
+        ApplicationService().generate_cover_letter(USER_ID, APP_ID)
+
+
+def test_cover_letter_prompt_forbids_fabrication():
+    from app.modules.applications.cover_letter import COVER_LETTER_SYSTEM_PROMPT
+
+    assert "Never invent" in COVER_LETTER_SYSTEM_PROMPT
+
+
+def test_generate_cover_letter_rejects_empty_resume_evidence():
+    from app.modules.applications.cover_letter import generate_cover_letter
+
+    with pytest.raises(ValueError, match="no skills"):
+        generate_cover_letter(resume_data={}, job={"title": "Engineer"})

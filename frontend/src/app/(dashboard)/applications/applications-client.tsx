@@ -13,6 +13,7 @@ import {
 } from "../../../components/applications/types";
 import { ApplicationStatusBadge } from "../../../components/applications/status-badge";
 import { CompanyLogo } from "../../../components/jobs/company-logo";
+import { CoverLetterPanel } from "../../../components/applications/cover-letter-panel";
 
 type Filter = ApplicationStatus | "ALL";
 
@@ -251,6 +252,7 @@ export default function ApplicationsClient() {
               onCancelEdit={() => setEditingId(null)}
               editing={editingId === application.id}
               saving={savingId === application.id}
+              onError={setActionError}
             />
           ))}
         </ul>
@@ -268,6 +270,7 @@ function ApplicationCard({
   onCancelEdit,
   editing,
   saving,
+  onError,
 }: {
   application: Application;
   draft: DraftFields;
@@ -277,6 +280,7 @@ function ApplicationCard({
   onCancelEdit: () => void;
   editing: boolean;
   saving: boolean;
+  onError: (message: string) => void;
 }) {
   return (
     <li className="card-elevated w-full min-w-0 overflow-hidden p-5 sm:p-6 xl:w-[calc(50%-0.75rem)]">
@@ -472,6 +476,8 @@ function ApplicationCard({
           </div>
         )}
       </section>
+
+      <CoverLetterPanel application={application} onError={onError} />
     </li>
   );
 }

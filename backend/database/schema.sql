@@ -173,3 +173,12 @@ CREATE TABLE applications (
 );
 
 CREATE INDEX idx_applications_user_status ON applications(user_id, status, updated_at DESC);
+
+CREATE TABLE cover_letters (
+    application_id UUID PRIMARY KEY REFERENCES applications(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    generated_at TIMESTAMPTZ,
+    edited_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

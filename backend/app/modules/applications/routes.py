@@ -6,12 +6,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from app.ai.exceptions import AIError
 from app.modules.applications.schemas import (
     ApplicationCreate,
     ApplicationListResponse,
     ApplicationResponse,
     ApplicationStatus,
     ApplicationUpdate,
+    CoverLetterResponse,
+    CoverLetterUpdate,
 )
 from app.modules.applications.service import (
     ApplicationNotFoundError,
@@ -121,3 +124,50 @@ async def delete_application(
         service.delete_application(user_id, str(application_id))
     except ApplicationNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/{application_id}/cover-letter", response_model=CoverLetterResponse | None)
+async def get_cover_letter(
+    application_id: UUID,
+    user_id: str = Depends(_get_require_auth()),
+    service: ApplicationService = Depends(_get_service),
+):
+    """Return the caller's draft cover letter for an application, if any."""
+    try:
+        data = service.get_cover_letter(user_id, str(application_id))
+    except ApplicationNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return None if data is None else CoverLetterResponse(**data)
+
+
+@router.put("/{application_id}/cover-letter", response_model=CoverLetterResponse)
+async def save_cover_letter(
+    application_id: UUID,
+    payload: CoverLetterUpdate,
+    user_id: str = Depends(_get_require_auth()),
+    service: ApplicationService = Depends(_get_service),
+):
+    """Save the user's edited draft. Never overwrites with AI output."""
+    try:
+        data = service.save_cover_letter(user_id, str(application_id), payload.content)
+    except ApplicationNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return CoverLetterResponse(**data)
+
+
+@router.post("/{application_id}/cover-letter/generate", response_model=CoverLetterResponse)
+async def generate_cover_letter(
+    application_id: UUID,
+    user_id: str = Depends(_get_require_auth()),
+    service: ApplicationService = Depends(_get_service),
+):
+    """Generate a fresh draft from the resume and the job, replacing any draft."""
+    try:
+        data = service.generate_cover_letter(user_id, str(application_id))
+    except ApplicationNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except AIError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return CoverLetterResponse(**data)
