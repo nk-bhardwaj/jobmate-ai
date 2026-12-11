@@ -139,9 +139,7 @@ uv run ruff format .
 ## Deployment
 
 - **Frontend:** [https://northline-amber.vercel.app](https://northline-amber.vercel.app)
-- **Backend API:** [https://northline-prcx.onrender.com](https://northline-prcx.onrender.com)
 - **API Documentation:** [https://northline-prcx.onrender.com/docs](https://northline-prcx.onrender.com/docs)
-- **Background Worker:** [https://northline-worker.onrender.com](https://northline-worker.onrender.com)
 - **Source Code:** [GitHub Repository](https://github.com/nk-bhardwaj/northline)
 
 ## License
