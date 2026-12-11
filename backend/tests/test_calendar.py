@@ -31,6 +31,7 @@ from app.modules.calendar.service import (
     CalendarNotConnectedError,
     CalendarOAuthError,
     CalendarOAuthService,
+    calendar_redirect_uri,
 )
 
 USER_ID = "11111111-1111-1111-1111-111111111111"
@@ -127,6 +128,14 @@ def test_authorization_url_requests_calendar_events_scope():
     assert "include_granted_scopes=true" in url
     assert "prompt=consent" in url
     assert "%2Fapi%2Fv1%2Fcalendar%2Fcallback" in url
+
+
+def test_calendar_redirect_uri_includes_api_prefix_once(monkeypatch):
+    monkeypatch.setattr(
+        settings, "gmail_redirect_uri", "https://northline-prcx.onrender.com/api/v1/gmail/callback"
+    )
+
+    assert calendar_redirect_uri() == "https://northline-prcx.onrender.com/api/v1/calendar/callback"
 
 
 def test_connect_reuses_existing_gmail_grant():

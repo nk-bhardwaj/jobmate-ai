@@ -21,7 +21,7 @@ from app.core.google_oauth import (
 logger = logging.getLogger(__name__)
 
 CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events"
-CALENDAR_REDIRECT_PATH = "/api/v1/calendar/callback"
+CALENDAR_REDIRECT_PATH = "/calendar/callback"
 STATE_PURPOSE = "google_calendar_oauth"
 
 _UPSERT_CONNECTION = """
@@ -75,11 +75,14 @@ class CalendarApiError(GoogleProviderError):
 
 
 def calendar_redirect_uri() -> str:
+    from urllib.parse import urlsplit
+
     from app.core.config import settings
 
-    # Same host as the Gmail callback so one registered redirect URI pattern works.
-    base = settings.gmail_redirect_uri.rstrip("/").rsplit("/gmail/callback", 1)[0]
-    return f"{base}{CALENDAR_REDIRECT_PATH}"
+    # Same origin as the Gmail callback (GMAIL_REDIRECT_URI carries the API
+    # prefix once); only the path changes, so /api/v1 can never be doubled.
+    base = urlsplit(settings.gmail_redirect_uri)
+    return f"{base.scheme}://{base.netloc}/api/v1{CALENDAR_REDIRECT_PATH}"
 
 
 class CalendarOAuthService:
