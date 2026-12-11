@@ -18,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ApiError, apiRequest } from "../../lib/api/client";
+import { CalendarEventsSection } from "../calendar/calendar-events-section";
 import { ApplicationStatusBadge } from "./status-badge";
 import {
   APPLICATION_STATUSES,
@@ -51,11 +52,11 @@ function countWords(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
 
-function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{label}</dt>
-      <dd className="mt-1 text-sm text-black">{children}</dd>
+      <p className="text-[11px] font-medium text-slate-500">{label}</p>
+      <div className="mt-1 text-sm text-black">{children}</div>
     </div>
   );
 }
@@ -118,13 +119,15 @@ export function ApplicationDetails({
       await apiRequest(`/api/v1/applications/${application.id}`, { method: "DELETE" });
       onRemoved();
     } catch (error) {
-      setDetailsError(error instanceof ApiError ? error.message : "Couldn't remove this application.");
+      setDetailsError(
+        error instanceof ApiError ? error.message : "Couldn't remove this application.",
+      );
       setSavingDetails(false);
     }
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-5">
       <button
         type="button"
         onClick={onBack}
@@ -134,213 +137,223 @@ export function ApplicationDetails({
         All applications
       </button>
 
-      <header className="card-elevated flex flex-wrap items-start justify-between gap-4 p-5 md:p-6">
+      <header className="card-elevated flex flex-wrap items-start justify-between gap-3 p-5">
         <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl leading-tight font-semibold tracking-tight text-black">
-                {application.job.title}
-              </h1>
-              <ApplicationStatusBadge status={application.status} />
-            </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-              {application.job.company && (
-                <span className="inline-flex items-center gap-1">
-                  <Building2 size={12} aria-hidden="true" />
-                  {application.job.company}
-                </span>
-              )}
-              {application.job.location && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={12} aria-hidden="true" />
-                  {application.job.location}
-                </span>
-              )}
-              <span>Saved {formatDate(application.created_at)}</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl leading-tight font-semibold tracking-tight text-black sm:text-2xl">
+              {application.job.title}
+            </h1>
+            <ApplicationStatusBadge status={application.status} />
           </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/jobs/${application.job.id}`}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-slate-50"
-            >
-              View job
-              <ExternalLink size={12} aria-hidden="true" />
-            </Link>
-            {application.application_url && (
-              <a
-                href={application.application_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800"
-              >
-                Open application
-                <ExternalLink size={12} aria-hidden="true" />
-              </a>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            {application.job.company && (
+              <span className="inline-flex items-center gap-1">
+                <Building2 size={12} aria-hidden="true" />
+                {application.job.company}
+              </span>
             )}
+            {application.job.location && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin size={12} aria-hidden="true" />
+                {application.job.location}
+              </span>
+            )}
+            <span>Saved {formatDate(application.created_at)}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/jobs/${application.job.id}`}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-black transition-colors hover:bg-slate-50"
+          >
+            View job
+            <ExternalLink size={12} aria-hidden="true" />
+          </Link>
+          {application.application_url && (
+            <a
+              href={application.application_url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800"
+            >
+              Open application
+              <ExternalLink size={12} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        {/* Details */}
-        <section aria-labelledby="details-heading" className="card-elevated flex flex-col gap-4 p-5 md:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="details-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
-              Details
-            </h2>
-            {!editing && (
-              <button
-                type="button"
-                onClick={startEditing}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-black transition-colors hover:bg-slate-50"
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="flex flex-col gap-5">
+          {/* Details */}
+          <section aria-labelledby="details-heading" className="card-elevated p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="details-heading"
+                className="text-base font-semibold tracking-tight text-black"
               >
-                <Pencil size={12} aria-hidden="true" />
-                Edit
-              </button>
-            )}
-          </div>
-
-          {editing ? (
-            <div className="flex flex-col gap-4">
-              <div>
-                <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                  Status
-                </p>
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {APPLICATION_STATUSES.map((option) => {
-                    const active = status === option;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setStatus(option)}
-                        aria-pressed={active}
-                        className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                          active
-                            ? "border-teal-700 bg-teal-700 text-white"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        {STATUS_STYLES[option].label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600">
-                Applied on
-                <input
-                  type="date"
-                  value={appliedAt}
-                  onChange={(e) => setAppliedAt(e.target.value)}
-                  className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-black focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600">
-                Application URL
-                <input
-                  type="url"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  className="min-h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-black focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-600">
-                Notes
-                <textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  rows={7}
-                  placeholder="Recruiter contact, interview prep, follow-up date…"
-                  className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm leading-relaxed text-black focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
-                />
-              </label>
-
-              {detailsError && (
-                <p role="alert" className="flex items-center gap-2 text-xs text-red-700">
-                  <AlertCircle size={13} aria-hidden="true" />
-                  {detailsError}
-                </p>
-              )}
-
-              <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
+                Details
+              </h2>
+              {!editing && (
                 <button
                   type="button"
-                  onClick={remove}
-                  disabled={savingDetails}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60"
+                  onClick={startEditing}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-black transition-colors hover:bg-slate-50"
                 >
-                  <Trash2 size={13} aria-hidden="true" />
-                  Remove
+                  <Pencil size={12} aria-hidden="true" />
+                  Edit
                 </button>
-                <div className="flex items-center gap-2">
+              )}
+            </div>
+
+            {editing ? (
+              <div className="mt-4 flex flex-col gap-3.5">
+                <div>
+                  <p className="text-[11px] font-medium text-slate-500">Status</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {APPLICATION_STATUSES.map((option) => {
+                      const active = status === option;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => setStatus(option)}
+                          aria-pressed={active}
+                          className={`min-h-8 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                            active
+                              ? "border-teal-700 bg-teal-700 text-white"
+                              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {STATUS_STYLES[option].label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+                  Applied on
+                  <input
+                    type="date"
+                    value={appliedAt}
+                    onChange={(e) => setAppliedAt(e.target.value)}
+                    className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-black focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+                  Application URL
+                  <input
+                    type="url"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-black focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+                  Notes
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={5}
+                    placeholder="Recruiter contact, interview prep, follow-up date…"
+                    className="w-full resize-y rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm leading-relaxed text-black focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </label>
+
+                {detailsError && (
+                  <p role="alert" className="flex items-center gap-1.5 text-xs text-red-700">
+                    <AlertCircle size={12} aria-hidden="true" />
+                    {detailsError}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <button
                     type="button"
-                    onClick={() => setEditing(false)}
+                    onClick={remove}
                     disabled={savingDetails}
-                    className="rounded-xl px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-60"
                   >
-                    Cancel
+                    <Trash2 size={12} aria-hidden="true" />
+                    Remove
                   </button>
-                  <button
-                    type="button"
-                    onClick={saveDetails}
-                    disabled={savingDetails}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {savingDetails && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}
-                    {savingDetails ? "Saving…" : "Save"}
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(false)}
+                      disabled={savingDetails}
+                      className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={saveDetails}
+                      disabled={savingDetails}
+                      className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {savingDetails && (
+                        <Loader2 size={12} className="animate-spin" aria-hidden="true" />
+                      )}
+                      {savingDetails ? "Saving…" : "Save"}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <>
-              <dl className="grid gap-4 sm:grid-cols-2">
-                <DetailRow label="Status">
-                  {STATUS_STYLES[application.status].label}
-                </DetailRow>
-                <DetailRow label="Applied on">{formatDate(application.applied_at)}</DetailRow>
-                <div className="sm:col-span-2">
-                  <DetailRow label="Application URL">
+            ) : (
+              <div className="mt-4 flex flex-col gap-3.5">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <Field label="Status">
+                    <ApplicationStatusBadge status={application.status} />
+                  </Field>
+                  <Field label="Applied on">{formatDate(application.applied_at)}</Field>
+                </div>
+
+                <div className="border-t border-slate-100 pt-3">
+                  <Field label="Application URL">
                     {application.application_url ? (
                       <a
                         href={application.application_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="break-all text-teal-700 underline-offset-2 hover:underline"
+                        className="block break-all text-sm text-teal-700 underline-offset-2 hover:underline"
                       >
                         {application.application_url}
                       </a>
                     ) : (
                       <span className="text-slate-500">Not set</span>
                     )}
-                  </DetailRow>
+                  </Field>
                 </div>
-              </dl>
 
-              <div className="rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3">
-                <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                  Notes
-                </p>
-                <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-black">
-                  {application.notes || <span className="text-slate-500">No notes yet</span>}
-                </p>
+                <div className="border-t border-slate-100 pt-3">
+                  <p className="text-[11px] font-medium text-slate-500">Notes</p>
+                  <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-black">
+                    {application.notes || <span className="text-slate-500">No notes yet</span>}
+                  </p>
+                </div>
+
+                {detailsError && (
+                  <p role="alert" className="flex items-center gap-1.5 text-xs text-red-700">
+                    <AlertCircle size={12} aria-hidden="true" />
+                    {detailsError}
+                  </p>
+                )}
               </div>
+            )}
+          </section>
 
-              {detailsError && (
-                <p role="alert" className="flex items-center gap-2 text-xs text-red-700">
-                  <AlertCircle size={13} aria-hidden="true" />
-                  {detailsError}
-                </p>
-              )}
-            </>
-          )}
-        </section>
+          <CalendarEventsSection
+            applicationId={application.id}
+            jobTitle={application.job.title}
+            onChanged={() => undefined}
+          />
+        </div>
 
-        {/* Cover letter */}
         <CoverLetterEditor application={application} />
       </div>
     </div>
@@ -446,11 +459,14 @@ function CoverLetterEditor({ application }: { application: Application }) {
   return (
     <section
       aria-labelledby="cover-letter-heading"
-      className="card-elevated flex flex-col gap-3 p-5 md:p-6"
+      className="card-elevated flex flex-col gap-3 p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="cover-letter-heading" className="text-lg leading-tight font-semibold tracking-tight text-black">
+          <h2
+            id="cover-letter-heading"
+            className="text-base font-semibold tracking-tight text-black"
+          >
             Cover letter
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
@@ -461,33 +477,37 @@ function CoverLetterEditor({ application }: { application: Application }) {
           type="button"
           onClick={generate}
           disabled={generating || saving}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {generating ? (
-            <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={12} className="animate-spin" aria-hidden="true" />
           ) : saved ? (
-            <RefreshCw size={13} aria-hidden="true" />
+            <RefreshCw size={12} aria-hidden="true" />
           ) : (
-            <Sparkles size={13} aria-hidden="true" />
+            <Sparkles size={12} aria-hidden="true" />
           )}
           {generating ? "Generating…" : saved ? "Regenerate" : "Generate"}
         </button>
       </div>
 
       {loadFailed ? (
-        <p className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-          <AlertCircle size={13} aria-hidden="true" />
+        <p className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <AlertCircle size={12} aria-hidden="true" />
           Couldn&apos;t reach the server for this cover letter.
-          <button type="button" onClick={() => void load.current()} className="font-semibold underline">
+          <button
+            type="button"
+            onClick={() => void load.current()}
+            className="font-semibold underline"
+          >
             Retry
           </button>
         </p>
       ) : saved === undefined ? (
-        <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
+        <div className="h-40 animate-pulse rounded-lg bg-slate-100" />
       ) : saved === null ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-12 text-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-teal-700">
-            <Sparkles size={18} aria-hidden="true" />
+        <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-9 text-center">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+            <Sparkles size={16} aria-hidden="true" />
           </span>
           <p className="max-w-xs text-sm text-slate-700">
             No cover letter yet. Generate a draft from your resume and this job, then make it yours.
@@ -500,21 +520,27 @@ function CoverLetterEditor({ application }: { application: Application }) {
               {saved.edited_at
                 ? `Edited ${formatStamp(saved.edited_at)}`
                 : `Generated ${formatStamp(saved.generated_at)}`}
-              {dirty && <span className="ml-1.5 font-semibold text-amber-700">· unsaved changes</span>}
+              {dirty && (
+                <span className="ml-1.5 font-semibold text-amber-700">· unsaved changes</span>
+              )}
             </p>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={copy}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
               >
-                {copied ? <Check size={12} aria-hidden="true" /> : <ClipboardCopy size={12} aria-hidden="true" />}
+                {copied ? (
+                  <Check size={12} aria-hidden="true" />
+                ) : (
+                  <ClipboardCopy size={12} aria-hidden="true" />
+                )}
                 {copied ? "Copied" : "Copy"}
               </button>
               <button
                 type="button"
                 onClick={download}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
               >
                 <Download size={12} aria-hidden="true" />
                 Download
@@ -525,7 +551,7 @@ function CoverLetterEditor({ application }: { application: Application }) {
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={16}
+            rows={14}
             maxLength={6000}
             disabled={generating}
             aria-label="Cover letter content"
@@ -536,12 +562,12 @@ function CoverLetterEditor({ application }: { application: Application }) {
             <p className="font-mono text-[11px] text-slate-500">
               {countWords(text)} words · {text.length}/6000
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {dirty && (
                 <button
                   type="button"
                   onClick={() => setText(saved.content)}
-                  className="rounded-xl px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
                 >
                   Discard
                 </button>
@@ -550,7 +576,7 @@ function CoverLetterEditor({ application }: { application: Application }) {
                 type="button"
                 onClick={save}
                 disabled={!dirty || saving || generating || !text.trim()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving && <Loader2 size={12} className="animate-spin" aria-hidden="true" />}
                 {saving ? "Saving…" : "Save"}
@@ -561,8 +587,8 @@ function CoverLetterEditor({ application }: { application: Application }) {
       )}
 
       {error && (
-        <p role="alert" className="flex items-center gap-2 text-xs text-red-700">
-          <AlertCircle size={13} aria-hidden="true" />
+        <p role="alert" className="flex items-center gap-1.5 text-xs text-red-700">
+          <AlertCircle size={12} aria-hidden="true" />
           {error}
         </p>
       )}

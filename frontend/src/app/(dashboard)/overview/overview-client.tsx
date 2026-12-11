@@ -22,6 +22,7 @@ import { StatsSection } from "../../../components/overview/stats-section";
 import { ApplicationsSection } from "../../../components/overview/applications-section";
 import type { UserStats } from "../../../components/overview/stats-types";
 import { ProcessingTracker } from "../../../components/resumes/processing-tracker";
+import { UpcomingSchedule } from "../../../components/calendar/upcoming-schedule";
 import { GmailPrompt } from "../../../components/overview/gmail-prompt";
 import { ResumeViewer } from "../../../components/overview/resume-viewer";
 import { HowItWorks } from "../../../components/overview/how-it-works";
@@ -247,6 +248,7 @@ export default function OverviewPage() {
 
       {stats && <StatsSection stats={stats} />}
       {stats && <ApplicationsSection stats={stats.applications} />}
+      <UpcomingSchedule />
 
       {resumes !== null && !resumesError && !hasResumes && <HowItWorks />}
 
